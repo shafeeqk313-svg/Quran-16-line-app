@@ -1,0 +1,6 @@
+{
+  "name": "قرآن مجید",
+  "description": "حفاظ کرام کے لیے ۱۰۰٪ آف لائن ۱۶ سطری قرآن مجید، ۳۰ پارہ انڈیکس، بُک مارکس اور یومیہ یاددہانی۔",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

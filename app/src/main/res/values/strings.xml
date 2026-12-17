@@ -1,0 +1,83 @@
+<resources>
+    <string name="app_name">قرآن مجید</string>
+    <string name="app_subtitle">۱۶ سطری حافظی قرآنِ پاک • ۱۰۰٪ آف لائن</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_home">تلاوت</string>
+    <string name="tab_paras">پارے</string>
+    <string name="tab_bookmarks">نشانیاں</string>
+    <string name="tab_reminders">یاددہانی</string>
+    <string name="tab_settings">ترتیبات</string>
+
+    <!-- Home & Resume -->
+    <string name="resume_reading">تلاوت جاری رکھیں</string>
+    <string name="start_reading">تلاوت شروع کریں</string>
+    <string name="open_title_page">سرورق کھولیں</string>
+    <string name="last_read_page_format">آخری پڑھا گیا صفحہ: %1$d</string>
+    <string name="current_para_format">پارہ %1$d — %2$s</string>
+    <string name="title_page_label">سرورق (صفحہ ۰)</string>
+    <string name="index_page_label">فہرست (صفحہ ۱)</string>
+    <string name="quick_bookmarks_title">فوری نشانیاں (حفظ)</string>
+    <string name="no_bookmarks_yet">ابھی کوئی نشانی محفوظ نہیں کی گئی</string>
+    <string name="add_bookmark_hint">تلاوت کے دوران نشانی بٹن سے سبق، سبقی یا منزل محفوظ کریں</string>
+
+    <!-- Para Index -->
+    <string name="paras_header">تیس پاروں کی فہرست</string>
+    <string name="search_para_hint">پارہ نمبر یا نام تلاش کریں…</string>
+    <string name="para_number_format">پارہ %1$d</string>
+    <string name="page_number_format">صفحہ %1$d</string>
+
+    <!-- Reader -->
+    <string name="reader_page_of_format">صفحہ %1$d از %2$d</string>
+    <string name="go_to_page">صفحے پر جائیں</string>
+    <string name="enter_page_number">صفحہ نمبر درج کریں (%1$d تا %2$d)</string>
+    <string name="go_action">کھولیں</string>
+    <string name="cancel_action">منسوخ</string>
+    <string name="save_action">محفوظ کریں</string>
+    <string name="delete_action">حذف کریں</string>
+    <string name="back_description">واپس</string>
+    <string name="bookmark_action">نشانی لگائیں</string>
+    <string name="color_mode_action">رنگ تبدیل کریں</string>
+    <string name="mode_day">دن (سفید)</string>
+    <string name="mode_sepia">سیپیا (کاغذی)</string>
+    <string name="mode_dark">رات (تاریک)</string>
+    <string name="zoom_reset">زوم بحال کریں</string>
+    <string name="pdf_missing_error">قرآنِ پاک کی پی ڈی ایف فائل (assets/quran.pdf) موجود نہیں ہے</string>
+
+    <!-- Bookmarks -->
+    <string name="bookmark_sabaq">سبق</string>
+    <string name="bookmark_sabqi">سبقی</string>
+    <string name="bookmark_manzil">منزل</string>
+    <string name="bookmark_custom">ذاتی نشانی</string>
+    <string name="add_custom_bookmark">نئی ذاتی نشانی</string>
+    <string name="custom_bookmark_title_hint">نشانی کا عنوان لکھیں (مثلاً سورۃ البقرۃ)</string>
+    <string name="bookmark_saved_toast">صفحہ %1$d پر «%2$s» محفوظ ہو گیا</string>
+
+    <!-- Reminders -->
+    <string name="reminders_header">یومیہ تلاوت کی یاددہانی</string>
+    <string name="add_reminder">نئی یاددہانی شامل کریں</string>
+    <string name="reminder_title_hint">یاددہانی کا عنوان (مثلاً منزل بعد فجر)</string>
+    <string name="reminder_time_label">وقت منتخب کریں</string>
+    <string name="preset_fajr_manzil">منزل (بعد فجر)</string>
+    <string name="preset_asr_sabqi">سبقی (بعد عصر)</string>
+    <string name="preset_maghrib_sabaq">سبق (بعد مغرب)</string>
+    <string name="no_reminders_yet">کوئی یومیہ یاددہانی مقرر نہیں ہے</string>
+    <string name="notification_permission_needed">یاددہانی کے لیے اطلاعات (Notifications) کی اجازت درکار ہے</string>
+    <string name="grant_permission">اجازت دیں</string>
+    <string name="exact_alarm_permission_needed">عین وقت پر الارم کے لیے نظام کی اجازت درکار ہے</string>
+    <string name="open_alarm_settings">الارم کی اجازت کھولیں</string>
+    <string name="notification_channel_name">تلاوتِ قرآن یاددہانی</string>
+    <string name="notification_channel_desc">سبق، سبقی اور منزل کے یومیہ اوقات کی یاددہانی</string>
+    <string name="notification_body_default">تلاوتِ قرآنِ مجید کا وقت ہو گیا ہے</string>
+
+    <!-- Settings -->
+    <string name="settings_header">تلاوت کی ترتیبات</string>
+    <string name="volume_paging_title">والیوم بٹن سے صفحہ پلٹیں</string>
+    <string name="volume_paging_desc">تلاوت کے دوران والیوم اوپر/نیچے کے بٹن سے اگلا یا پچھلا صفحہ کھولیں</string>
+    <string name="volume_reverse_title">والیوم بٹن کی سمت الٹ کریں</string>
+    <string name="volume_reverse_desc_normal">موجودہ: والیوم نیچے = اگلا صفحہ، والیوم اوپر = پچھلا صفحہ</string>
+    <string name="volume_reverse_desc_reversed">موجودہ: والیوم اوپر = اگلا صفحہ، والیوم نیچے = پچھلا صفحہ</string>
+    <string name="default_color_mode_title">پڑھنے کا رنگین موڈ</string>
+    <string name="keep_screen_on_note">تلاوت کے دوران اسکرین خودکار طور پر روشن رہتی ہے</string>
+    <string name="offline_badge">۱۰۰٪ آف لائن • کوئی اشتہار نہیں</string>
+</resources>
