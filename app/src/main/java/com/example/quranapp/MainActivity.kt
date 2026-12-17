@@ -107,6 +107,7 @@ data class MainUiState(
     val reminders: List<QuranReminder> = emptyList(),
     val volumePagingEnabled: Boolean = true,
     val volumeReversed: Boolean = false,
+    val fullScreenMode: Boolean = false,
     val colorMode: ReadingColorMode = ReadingColorMode.DAY
 )
 
@@ -122,6 +123,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         reminders = repo.getReminders(),
         volumePagingEnabled = repo.isVolumePagingEnabled(),
         volumeReversed = repo.isVolumeReversed(),
+        fullScreenMode = repo.isFullScreenMode(),
         colorMode = repo.getColorMode()
     )
 
@@ -168,6 +170,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(volumeReversed = reversed) }
     }
 
+    fun setFullScreenMode(enabled: Boolean) {
+        repo.setFullScreenMode(enabled)
+        _uiState.update { it.copy(fullScreenMode = enabled) }
+    }
+
     fun setColorMode(mode: ReadingColorMode) {
         repo.setColorMode(mode)
         _uiState.update { it.copy(colorMode = mode) }
@@ -205,6 +212,7 @@ class MainActivity : ComponentActivity() {
                     onDeleteReminder = { viewModel.deleteReminder(it) },
                     onToggleVolumePaging = { viewModel.setVolumePagingEnabled(it) },
                     onToggleVolumeReversed = { viewModel.setVolumeReversed(it) },
+                    onSetFullScreenMode = { viewModel.setFullScreenMode(it) },
                     onSelectColorMode = { viewModel.setColorMode(it) }
                 )
             }
@@ -223,6 +231,7 @@ fun MainDashboardScreen(
     onDeleteReminder: (Int) -> Unit,
     onToggleVolumePaging: (Boolean) -> Unit,
     onToggleVolumeReversed: (Boolean) -> Unit,
+    onSetFullScreenMode: (Boolean) -> Unit,
     onSelectColorMode: (ReadingColorMode) -> Unit
 ) {
     val context = LocalContext.current
@@ -358,9 +367,11 @@ fun MainDashboardScreen(
                             4 -> SettingsTab(
                                 volumePagingEnabled = state.volumePagingEnabled,
                                 volumeReversed = state.volumeReversed,
+                                fullScreenMode = state.fullScreenMode,
                                 colorMode = state.colorMode,
                                 onToggleVolumePaging = onToggleVolumePaging,
                                 onToggleVolumeReversed = onToggleVolumeReversed,
+                                onSetFullScreenMode = onSetFullScreenMode,
                                 onSelectColorMode = onSelectColorMode
                             )
                         }

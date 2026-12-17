@@ -104,14 +104,94 @@ class PdfPageManager(private val context: Context) {
                     val aspect = page.height.toFloat() / page.width.toFloat().coerceAtLeast(1f)
                     val targetHeight = (safeWidth * aspect).toInt().coerceAtLeast(1)
 
-                    val bitmap = Bitmap.createBitmap(safeWidth, targetHeight, Bitmap.Config.ARGB_8888)
-                    bitmap.eraseColor(Color.WHITE)
-                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    pageCache.put(pageIndex, bitmap)
-                    bitmap
+                    val rawBitmap = Bitmap.createBitmap(safeWidth, targetHeight, Bitmap.Config.ARGB_8888)
+                    rawBitmap.eraseColor(Color.WHITE)
+                    page.render(rawBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    val trimmedBitmap = trimOuterWhiteMargins(rawBitmap)
+                    if (trimmedBitmap !== rawBitmap) {
+                        rawBitmap.recycle()
+                    }
+                    pageCache.put(pageIndex, trimmedBitmap)
+                    trimmedBitmap
                 }
             }
         }
+    }
+
+    private fun trimOuterWhiteMargins(source: Bitmap): Bitmap {
+        val w = source.width
+        val h = source.height
+        if (w < 100 || h < 100) return source
+
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+
+        fun isWhitePixel(argb: Int): Boolean {
+            val r = (argb ushr 16) and 0xFF
+            val g = (argb ushr 8) and 0xFF
+            val b = argb and 0xFF
+            return r >= 242 && g >= 242 && b >= 242
+        }
+
+        val maxCropY = (h * 0.14f).toInt()
+        val maxCropX = (w * 0.14f).toInt()
+        val stride = 4
+
+        fun isRowBlank(y: Int): Boolean {
+            val offset = y * w
+            var x = 0
+            while (x < w) {
+                if (!isWhitePixel(pixels[offset + x])) return false
+                x += stride
+            }
+            return true
+        }
+
+        fun isColBlank(x: Int, top: Int, bottom: Int): Boolean {
+            var y = top
+            while (y <= bottom) {
+                if (!isWhitePixel(pixels[y * w + x])) return false
+                y += stride
+            }
+            return true
+        }
+
+        var top = 0
+        while (top < maxCropY && isRowBlank(top)) {
+            top++
+        }
+
+        var bottom = h - 1
+        while (bottom > h - 1 - maxCropY && bottom > top + 100 && isRowBlank(bottom)) {
+            bottom--
+        }
+
+        var left = 0
+        while (left < maxCropX && isColBlank(left, top, bottom)) {
+            left++
+        }
+
+        var right = w - 1
+        while (right > w - 1 - maxCropX && right > left + 100 && isColBlank(right, top, bottom)) {
+            right--
+        }
+
+        val pad = 3
+        val cropLeft = (left - pad).coerceAtLeast(0)
+        val cropTop = (top - pad).coerceAtLeast(0)
+        val cropRight = (right + pad).coerceAtMost(w - 1)
+        val cropBottom = (bottom + pad).coerceAtMost(h - 1)
+
+        val cropW = cropRight - cropLeft + 1
+        val cropH = cropBottom - cropTop + 1
+
+        if (cropW >= w - 8 && cropH >= h - 8) {
+            return source
+        }
+        if (cropW < w / 2 || cropH < h / 2) {
+            return source
+        }
+        return Bitmap.createBitmap(source, cropLeft, cropTop, cropW, cropH)
     }
 
     fun prefetchNeighbors(currentIndex: Int, targetWidthPx: Int) {

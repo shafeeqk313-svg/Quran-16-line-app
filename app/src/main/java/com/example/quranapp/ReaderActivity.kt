@@ -2,10 +2,14 @@ package com.example.quranapp
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -45,6 +49,8 @@ import androidx.compose.material.icons.automirrored.rounded.NavigateNext
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Brightness5
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WbSunny
@@ -115,6 +121,7 @@ data class ReaderUiState(
     val colorMode: ReadingColorMode = ReadingColorMode.DAY,
     val volumePagingEnabled: Boolean = true,
     val volumeReversed: Boolean = false,
+    val fullScreenMode: Boolean = false,
     val bookmarks: List<QuranBookmark> = emptyList()
 )
 
@@ -128,6 +135,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             colorMode = repo.getColorMode(),
             volumePagingEnabled = repo.isVolumePagingEnabled(),
             volumeReversed = repo.isVolumeReversed(),
+            fullScreenMode = repo.isFullScreenMode(),
             bookmarks = repo.getBookmarks()
         )
     )
@@ -196,6 +204,11 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(volumeReversed = reversed) }
     }
 
+    fun setFullScreenMode(enabled: Boolean) {
+        repo.setFullScreenMode(enabled)
+        _uiState.update { it.copy(fullScreenMode = enabled) }
+    }
+
     fun saveBookmark(type: BookmarkType, pageIndex: Int, customLabel: String?): QuranBookmark {
         val saved = repo.upsertHafizBookmark(type, pageIndex, customLabel)
         _uiState.update { it.copy(bookmarks = repo.getBookmarks()) }
@@ -224,6 +237,12 @@ class ReaderActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val requestedPage = intent.getIntExtra(EXTRA_PAGE_INDEX, -1)
@@ -231,6 +250,9 @@ class ReaderActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(state.fullScreenMode) {
+                applyFullScreenMode(state.fullScreenMode)
+            }
             QuranMajeedTheme(darkTheme = state.colorMode == ReadingColorMode.DARK) {
                 ReaderScreen(
                     state = state,
@@ -238,6 +260,17 @@ class ReaderActivity : ComponentActivity() {
                     onBack = { finish() }
                 )
             }
+        }
+    }
+
+    private fun applyFullScreenMode(enabled: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (enabled) {
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
@@ -436,6 +469,7 @@ private fun ReaderPagerContent(
                 pageIndex = pageIndex,
                 targetWidthPx = viewportWidthPx,
                 pdfManager = viewModel.pdfManager,
+                fullScreenMode = state.fullScreenMode,
                 colorFilter = colorFilter,
                 backdropColor = backdropColor,
                 resetSignal = if (pageIndex == pagerState.currentPage) zoomResetTrigger else 0,
@@ -584,31 +618,83 @@ private fun ReaderPagerContent(
                                 "صفحہ ${QuranIndex.toUrduDigits(previewPage)}"
                             },
                             style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
 
-                        if (isCurrentPageZoomed) {
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (isCurrentPageZoomed) {
+                                Surface(
+                                    onClick = { zoomResetTrigger++ },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .testTag("zoom_reset_btn")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.ZoomOutMap,
+                                            contentDescription = stringResource(R.string.zoom_reset),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.zoom_reset),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                }
+                            }
+
                             Surface(
-                                onClick = { zoomResetTrigger++ },
+                                onClick = {
+                                    val nextFullScreen = !state.fullScreenMode
+                                    viewModel.setFullScreenMode(nextFullScreen)
+                                    if (nextFullScreen) {
+                                        controlsVisible = false
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.fullscreen_enabled_toast),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
                                 shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                color = if (state.fullScreenMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
                                 modifier = Modifier
                                     .height(48.dp)
-                                    .testTag("zoom_reset_btn")
+                                    .testTag("reader_fullscreen_toggle_btn")
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.ZoomOutMap,
-                                        contentDescription = stringResource(R.string.zoom_reset),
-                                        modifier = Modifier.size(16.dp)
+                                        imageVector = if (state.fullScreenMode) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                                        contentDescription = stringResource(
+                                            if (state.fullScreenMode) R.string.fullscreen_exit else R.string.fullscreen_enter
+                                        ),
+                                        modifier = Modifier.size(18.dp),
+                                        tint = if (state.fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = stringResource(R.string.zoom_reset),
-                                        style = MaterialTheme.typography.labelSmall
+                                        text = stringResource(
+                                            if (state.fullScreenMode) R.string.fullscreen_exit else R.string.fullscreen_enter
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (state.fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                 }
                             }
@@ -710,9 +796,21 @@ private fun ReaderPagerContent(
         ReaderQuickSettingsDialog(
             volumePagingEnabled = state.volumePagingEnabled,
             volumeReversed = state.volumeReversed,
+            fullScreenMode = state.fullScreenMode,
             colorMode = state.colorMode,
             onToggleVolumePaging = { viewModel.setVolumePagingEnabled(it) },
             onToggleVolumeReversed = { viewModel.setVolumeReversed(it) },
+            onSetFullScreenMode = { enabled ->
+                viewModel.setFullScreenMode(enabled)
+                if (enabled) {
+                    controlsVisible = false
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.fullscreen_enabled_toast),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            },
             onSelectColorMode = { viewModel.setColorMode(it) },
             onDismiss = { showQuickSettings = false }
         )
@@ -724,6 +822,7 @@ private fun ZoomablePdfPage(
     pageIndex: Int,
     targetWidthPx: Int,
     pdfManager: PdfPageManager,
+    fullScreenMode: Boolean,
     colorFilter: ColorFilter?,
     backdropColor: Color,
     resetSignal: Int,
@@ -812,7 +911,7 @@ private fun ZoomablePdfPage(
             Image(
                 bitmap = currentBitmap.asImageBitmap(),
                 contentDescription = "صفحہ ${QuranIndex.toUrduDigits(pageIndex)}",
-                contentScale = ContentScale.Fit,
+                contentScale = if (fullScreenMode) ContentScale.FillBounds else ContentScale.Fit,
                 colorFilter = colorFilter,
                 modifier = Modifier
                     .fillMaxSize()

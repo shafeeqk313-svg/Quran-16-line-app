@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Brightness5
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
@@ -633,9 +635,11 @@ fun RemindersTab(
 fun SettingsTab(
     volumePagingEnabled: Boolean,
     volumeReversed: Boolean,
+    fullScreenMode: Boolean,
     colorMode: ReadingColorMode,
     onToggleVolumePaging: (Boolean) -> Unit,
     onToggleVolumeReversed: (Boolean) -> Unit,
+    onSetFullScreenMode: (Boolean) -> Unit,
     onSelectColorMode: (ReadingColorMode) -> Unit
 ) {
     LazyColumn(
@@ -727,6 +731,115 @@ fun SettingsTab(
                             onCheckedChange = onToggleVolumeReversed,
                             modifier = Modifier.testTag("settings_volume_reverse_switch")
                         )
+                    }
+                }
+            }
+        }
+
+        // Full Screen Mode Card (Both Enable & Exit Options)
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (fullScreenMode) Icons.Rounded.Fullscreen else Icons.Rounded.FullscreenExit,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.fullscreen_mode_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.fullscreen_mode_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Switch(
+                            checked = fullScreenMode,
+                            onCheckedChange = onSetFullScreenMode,
+                            modifier = Modifier.testTag("settings_fullscreen_switch")
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("settings_fullscreen_on_btn")
+                                .clickable { onSetFullScreenMode(true) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (fullScreenMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = if (fullScreenMode) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Fullscreen,
+                                    contentDescription = stringResource(R.string.fullscreen_enter),
+                                    modifier = Modifier.size(18.dp),
+                                    tint = if (fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.fullscreen_enter),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("settings_fullscreen_off_btn")
+                                .clickable { onSetFullScreenMode(false) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (!fullScreenMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            border = if (!fullScreenMode) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FullscreenExit,
+                                    contentDescription = stringResource(R.string.fullscreen_exit),
+                                    modifier = Modifier.size(18.dp),
+                                    tint = if (!fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.fullscreen_exit),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (!fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
             }

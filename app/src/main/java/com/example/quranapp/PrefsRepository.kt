@@ -79,6 +79,12 @@ class PrefsRepository(context: Context) {
         prefs.edit { putBoolean(KEY_VOLUME_REVERSED, reversed) }
     }
 
+    fun isFullScreenMode(): Boolean = prefs.getBoolean(KEY_FULL_SCREEN_MODE, false)
+
+    fun setFullScreenMode(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_FULL_SCREEN_MODE, enabled) }
+    }
+
     fun getBookmarks(): List<QuranBookmark> {
         val raw = prefs.getString(KEY_BOOKMARKS_JSON, null) ?: return emptyList()
         return runCatching {
@@ -224,6 +230,7 @@ class PrefsRepository(context: Context) {
         private const val KEY_COLOR_MODE = "reading_color_mode"
         private const val KEY_VOLUME_PAGING_ENABLED = "volume_paging_enabled"
         private const val KEY_VOLUME_REVERSED = "volume_reversed"
+        private const val KEY_FULL_SCREEN_MODE = "full_screen_mode"
         private const val KEY_BOOKMARKS_JSON = "bookmarks_json"
         private const val KEY_REMINDERS_JSON = "reminders_json"
         private const val KEY_NEXT_REMINDER_ID = "next_reminder_id"

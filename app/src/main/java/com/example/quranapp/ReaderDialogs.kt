@@ -19,6 +19,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
@@ -272,9 +274,11 @@ fun HafizBookmarkSheet(
 fun ReaderQuickSettingsDialog(
     volumePagingEnabled: Boolean,
     volumeReversed: Boolean,
+    fullScreenMode: Boolean,
     colorMode: ReadingColorMode,
     onToggleVolumePaging: (Boolean) -> Unit,
     onToggleVolumeReversed: (Boolean) -> Unit,
+    onSetFullScreenMode: (Boolean) -> Unit,
     onSelectColorMode: (ReadingColorMode) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -332,6 +336,83 @@ fun ReaderQuickSettingsDialog(
                         onCheckedChange = onToggleVolumeReversed,
                         modifier = Modifier.testTag("reader_volume_reverse_switch")
                     )
+                }
+
+                HorizontalDivider()
+
+                Text(
+                    text = stringResource(R.string.fullscreen_mode_title),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("reader_dialog_fullscreen_on_btn")
+                            .clickable {
+                                onSetFullScreenMode(true)
+                                onDismiss()
+                            },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (fullScreenMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        border = if (fullScreenMode) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Fullscreen,
+                                contentDescription = stringResource(R.string.fullscreen_enter),
+                                modifier = Modifier.size(18.dp),
+                                tint = if (fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.fullscreen_enter),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("reader_dialog_fullscreen_off_btn")
+                            .clickable {
+                                onSetFullScreenMode(false)
+                                onDismiss()
+                            },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (!fullScreenMode) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        border = if (!fullScreenMode) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FullscreenExit,
+                                contentDescription = stringResource(R.string.fullscreen_exit),
+                                modifier = Modifier.size(18.dp),
+                                tint = if (!fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(R.string.fullscreen_exit),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (!fullScreenMode) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
 
                 HorizontalDivider()

@@ -78,6 +78,11 @@
     <string name="volume_reverse_desc_normal">موجودہ: والیوم نیچے = اگلا صفحہ، والیوم اوپر = پچھلا صفحہ</string>
     <string name="volume_reverse_desc_reversed">موجودہ: والیوم اوپر = اگلا صفحہ، والیوم نیچے = پچھلا صفحہ</string>
     <string name="default_color_mode_title">پڑھنے کا رنگین موڈ</string>
+    <string name="fullscreen_mode_title">فل اسکرین موڈ</string>
+    <string name="fullscreen_mode_desc">اوپر اور نیچے کی خالی جگہ اور سسٹم بار ختم کر کے قرآن کا صفحہ پوری اسکرین پر پھیلائیں</string>
+    <string name="fullscreen_enter">فل اسکرین</string>
+    <string name="fullscreen_exit">فل اسکرین ختم کریں</string>
+    <string name="fullscreen_enabled_toast">فل اسکرین آن ہے — بٹن دیکھنے کے لیے صفحہ پر ٹیپ کریں</string>
     <string name="keep_screen_on_note">تلاوت کے دوران اسکرین خودکار طور پر روشن رہتی ہے</string>
     <string name="offline_badge">۱۰۰٪ آف لائن • کوئی اشتہار نہیں</string>
 </resources>
