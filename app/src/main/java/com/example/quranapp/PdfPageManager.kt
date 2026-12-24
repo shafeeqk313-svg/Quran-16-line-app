@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.LruCache
+import androidx.core.content.edit
+import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,10 +84,10 @@ class PdfPageManager(private val context: Context) {
             tempFile.delete()
         }
 
-        prefs.edit()
-            .putInt(KEY_CACHED_PDF_VERSION, PDF_ASSET_VERSION)
-            .putLong(KEY_CACHED_PDF_SIZE, targetFile.length())
-            .apply()
+        prefs.edit {
+            putInt(KEY_CACHED_PDF_VERSION, PDF_ASSET_VERSION)
+            putLong(KEY_CACHED_PDF_SIZE, targetFile.length())
+        }
 
         return targetFile
     }
@@ -104,7 +106,7 @@ class PdfPageManager(private val context: Context) {
                     val aspect = page.height.toFloat() / page.width.toFloat().coerceAtLeast(1f)
                     val targetHeight = (safeWidth * aspect).toInt().coerceAtLeast(1)
 
-                    val rawBitmap = Bitmap.createBitmap(safeWidth, targetHeight, Bitmap.Config.ARGB_8888)
+                    val rawBitmap = createBitmap(safeWidth, targetHeight, Bitmap.Config.ARGB_8888)
                     rawBitmap.eraseColor(Color.WHITE)
                     page.render(rawBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     val trimmedBitmap = trimOuterWhiteMargins(rawBitmap)
@@ -123,9 +125,6 @@ class PdfPageManager(private val context: Context) {
         val h = source.height
         if (w < 100 || h < 100) return source
 
-        val pixels = IntArray(w * h)
-        source.getPixels(pixels, 0, w, 0, 0, w, h)
-
         fun isWhitePixel(argb: Int): Boolean {
             val r = (argb ushr 16) and 0xFF
             val g = (argb ushr 8) and 0xFF
@@ -136,22 +135,27 @@ class PdfPageManager(private val context: Context) {
         val maxCropY = (h * 0.14f).toInt()
         val maxCropX = (w * 0.14f).toInt()
         val stride = 4
+        val rowBuffer = IntArray(w)
+        val colBuffer = IntArray(h)
 
         fun isRowBlank(y: Int): Boolean {
-            val offset = y * w
+            source.getPixels(rowBuffer, 0, w, 0, y, w, 1)
             var x = 0
             while (x < w) {
-                if (!isWhitePixel(pixels[offset + x])) return false
+                if (!isWhitePixel(rowBuffer[x])) return false
                 x += stride
             }
             return true
         }
 
         fun isColBlank(x: Int, top: Int, bottom: Int): Boolean {
-            var y = top
-            while (y <= bottom) {
-                if (!isWhitePixel(pixels[y * w + x])) return false
-                y += stride
+            val span = bottom - top + 1
+            if (span <= 0) return true
+            source.getPixels(colBuffer, 0, 1, x, top, 1, span)
+            var idx = 0
+            while (idx < span) {
+                if (!isWhitePixel(colBuffer[idx])) return false
+                idx += stride
             }
             return true
         }
@@ -191,7 +195,9 @@ class PdfPageManager(private val context: Context) {
         if (cropW < w / 2 || cropH < h / 2) {
             return source
         }
-        return Bitmap.createBitmap(source, cropLeft, cropTop, cropW, cropH)
+        return runCatching {
+            Bitmap.createBitmap(source, cropLeft, cropTop, cropW, cropH)
+        }.getOrDefault(source)
     }
 
     fun prefetchNeighbors(currentIndex: Int, targetWidthPx: Int) {

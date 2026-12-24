@@ -274,24 +274,36 @@ class ReaderActivity : ComponentActivity() {
         }
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val state = viewModel.uiState.value
         if (state.volumePagingEnabled && !state.isLoading && state.totalPages > 0) {
-            if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
-                event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+                keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
             ) {
-                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                if (event?.repeatCount == 0) {
                     val goNext = if (state.volumeReversed) {
-                        event.keyCode == KeyEvent.KEYCODE_VOLUME_UP
+                        keyCode == KeyEvent.KEYCODE_VOLUME_UP
                     } else {
-                        event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+                        keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
                     }
                     viewModel.emitVolumeTurn(goNext)
                 }
                 return true
             }
         }
-        return super.dispatchKeyEvent(event)
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        val state = viewModel.uiState.value
+        if (state.volumePagingEnabled && !state.isLoading && state.totalPages > 0) {
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+                keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+            ) {
+                return true
+            }
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     companion object {

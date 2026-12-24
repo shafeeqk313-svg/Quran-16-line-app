@@ -20,6 +20,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.core.graphics.withTranslation
 import com.example.R
 
 class ReminderReceiver : BroadcastReceiver() {
@@ -68,7 +71,8 @@ class ReminderReceiver : BroadcastReceiver() {
         }
 
         val notification = NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_quran)
+            .setColor(ContextCompat.getColor(context, R.color.emerald_primary))
             .setContentTitle(rawTitle)
             .setContentText(bodyText)
             .setCustomContentView(remoteViews)
@@ -79,7 +83,9 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentIntent(contentPendingIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(reminderId, notification)
+        runCatching {
+            NotificationManagerCompat.from(context).notify(reminderId, notification)
+        }
     }
 
     private fun renderNastaleeqNotificationBanner(
@@ -89,7 +95,7 @@ class ReminderReceiver : BroadcastReceiver() {
     ): Bitmap {
         val width = 820
         val height = 148
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(Color.TRANSPARENT)
 
@@ -100,12 +106,12 @@ class ReminderReceiver : BroadcastReceiver() {
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
             textSize = 42f
-            color = Color.parseColor("#0C5037")
+            color = ContextCompat.getColor(context, R.color.emerald_primary)
         }
         val subtitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
             textSize = 31f
-            color = Color.parseColor("#445049")
+            color = "#445049".toColorInt()
         }
 
         val titleLayout = StaticLayout.Builder
@@ -113,20 +119,18 @@ class ReminderReceiver : BroadcastReceiver() {
             .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
             .setMaxLines(1)
             .build()
-        canvas.save()
-        canvas.translate(8f, 4f)
-        titleLayout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(8f, 4f) {
+            titleLayout.draw(this)
+        }
 
         val subtitleLayout = StaticLayout.Builder
             .obtain(subtitle, 0, subtitle.length, subtitlePaint, width - 16)
             .setAlignment(Layout.Alignment.ALIGN_OPPOSITE)
             .setMaxLines(1)
             .build()
-        canvas.save()
-        canvas.translate(8f, 76f)
-        subtitleLayout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(8f, 76f) {
+            subtitleLayout.draw(this)
+        }
 
         return bitmap
     }

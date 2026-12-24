@@ -68,3 +68,25 @@ jobs:
           gh release create "$TAG" Quran-Majeed-16-Line.apk \
             --title "Quran Majeed 16-Line APK" \
             --notes "Offline 16-line Quran Majeed Android APK"
+
+      - name: Build Signed Play Store AAB (if secrets configured)
+        env:
+          PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$PLAY_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$PLAY_KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/my-upload-key.jks"
+            export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
+            ./gradlew :app:bundleRelease --no-daemon
+            echo "AAB_READY=true" >> "$GITHUB_ENV"
+          else
+            echo "Skipping signed AAB build (add PLAY_KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD in GitHub Secrets for Play Store AAB)."
+          fi
+
+      - name: Upload Play Store AAB Artifact
+        if: env.AAB_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Quran-Majeed-Play-Store-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
