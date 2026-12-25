@@ -435,9 +435,9 @@ private fun HomeTab(
                         )
                 )
 
-                // Smaller Al-Asr monogram in the visual top-left corner
+                // Smaller Al-Nibras monogram in the visual top-left corner
                 Surface(
-                    color = Color.White.copy(alpha = 0.96f),
+                    color = EmeraldDeep,
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.2.dp, GoldBright),
                     shadowElevation = 4.dp,
@@ -450,10 +450,8 @@ private fun HomeTab(
                     Image(
                         painter = painterResource(id = R.drawable.ic_al_asr_monogram),
                         contentDescription = stringResource(R.string.monogram_content_desc),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(2.dp)
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
 

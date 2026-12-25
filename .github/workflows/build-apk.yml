@@ -28,13 +28,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Restore or generate debug keystore
+      - name: Restore debug keystore (consistent signature for in-place updates)
         run: |
           if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore || rm -f debug.keystore
-          fi
-          if [ ! -f debug.keystore ] || ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
-            rm -f debug.keystore
+            tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            if ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
+              echo "::error::debug.keystore.base64 could not be decoded or verified. Refusing to generate a random key so existing installs can update cleanly."
+              exit 1
+            fi
+            echo "Restored persistent debug.keystore:"
+            keytool -list -keystore debug.keystore -storepass android | grep -E "Alias|SHA-?256|SHA-?1" || true
+          else
+            echo "::warning::debug.keystore.base64 not found; generating a temporary debug keystore."
             keytool -genkeypair -noprompt \
               -keystore debug.keystore \
               -storepass android \
