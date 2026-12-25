@@ -12,12 +12,13 @@
     <string name="resume_reading">تلاوت جاری رکھیں</string>
     <string name="last_read_title">آخری بار پڑھا گیا</string>
     <string name="offline_only_label">16 سطری آف لائن</string>
-    <string name="monogram_content_desc">النبراس اسلامک سینٹر مونوگرام</string>
+    <string name="monogram_content_desc">العصر تعلیمی مرکز مونوگرام</string>
     <string name="open_title_page">سرورق کھولیں</string>
     <string name="title_page_label">سرورق (صفحہ ۰)</string>
     <string name="index_page_label">فہرست (صفحہ ۱)</string>
     <string name="no_bookmarks_yet">ابھی کوئی نشانی محفوظ نہیں کی گئی</string>
     <string name="add_bookmark_hint">تلاوت کے دوران نشانی بٹن سے سبق، سبقی یا منزل محفوظ کریں</string>
+    <string name="today_ayah_heading">آج کی آیت</string>
 
     <!-- Para Index -->
     <string name="paras_header">تیس پاروں کی فہرست</string>
@@ -66,6 +67,13 @@
     <string name="volume_reverse_desc_normal">موجودہ: والیوم نیچے = اگلا صفحہ، والیوم اوپر = پچھلا صفحہ</string>
     <string name="volume_reverse_desc_reversed">موجودہ: والیوم اوپر = اگلا صفحہ، والیوم نیچے = پچھلا صفحہ</string>
     <string name="default_color_mode_title">پڑھنے کا رنگین موڈ</string>
+    <string name="app_themes_title">ایپ تھیمز (5 مکمل تھیمز)</string>
+    <string name="app_themes_desc">پوری ایپ کے رنگ اور ظاہری شکل فوری تبدیل کرنے کے لیے تھیم منتخب کریں</string>
+    <string name="theme_classic_light">کلاسک روشن</string>
+    <string name="theme_deep_navy">گہرا نیلا</string>
+    <string name="theme_dark_emerald">سبز زمردی</string>
+    <string name="theme_charcoal_dark">سیاہ چارکول</string>
+    <string name="theme_royal_plum">شاہی عنابی</string>
     <string name="fullscreen_mode_title">فل اسکرین موڈ</string>
     <string name="fullscreen_mode_desc">اوپر اور نیچے کی خالی جگہ اور سسٹم بار ختم کر کے قرآن کا صفحہ پوری اسکرین پر پھیلائیں</string>
     <string name="fullscreen_enter">فل اسکرین</string>

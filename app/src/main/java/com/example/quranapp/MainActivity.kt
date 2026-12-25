@@ -35,17 +35,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -55,12 +51,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -84,8 +77,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -96,10 +89,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.quranapp.ui.theme.AmiriArabicFontFamily
-import com.example.quranapp.ui.theme.EmeraldDeep
-import com.example.quranapp.ui.theme.GoldAccent
-import com.example.quranapp.ui.theme.GoldBright
 import com.example.quranapp.ui.theme.JameelNooriFontFamily
+import com.example.quranapp.ui.theme.LocalQuranExtendedColors
 import com.example.quranapp.ui.theme.QuranMajeedTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -113,7 +104,9 @@ data class MainUiState(
     val volumePagingEnabled: Boolean = true,
     val volumeReversed: Boolean = false,
     val fullScreenMode: Boolean = false,
-    val colorMode: ReadingColorMode = ReadingColorMode.DAY
+    val colorMode: ReadingColorMode = ReadingColorMode.DAY,
+    val appTheme: AppThemeOption = AppThemeOption.CLASSIC_LIGHT,
+    val currentEpochDay: Long = DailyAyahs.getCurrentEpochDay()
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -129,7 +122,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         volumePagingEnabled = repo.isVolumePagingEnabled(),
         volumeReversed = repo.isVolumeReversed(),
         fullScreenMode = repo.isFullScreenMode(),
-        colorMode = repo.getColorMode()
+        colorMode = repo.getColorMode(),
+        appTheme = repo.getAppTheme(),
+        currentEpochDay = DailyAyahs.getCurrentEpochDay()
     )
 
     fun refresh() {
@@ -184,6 +179,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repo.setColorMode(mode)
         _uiState.update { it.copy(colorMode = mode) }
     }
+
+    fun setAppTheme(theme: AppThemeOption) {
+        repo.setAppTheme(theme)
+        _uiState.update { it.copy(appTheme = theme) }
+    }
 }
 
 class MainActivity : ComponentActivity() {
@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
-            QuranMajeedTheme(darkTheme = state.colorMode == ReadingColorMode.DARK) {
+            QuranMajeedTheme(appTheme = state.appTheme) {
                 MainDashboardScreen(
                     state = state,
                     onRefresh = { viewModel.refresh() },
@@ -218,7 +218,8 @@ class MainActivity : ComponentActivity() {
                     onToggleVolumePaging = { viewModel.setVolumePagingEnabled(it) },
                     onToggleVolumeReversed = { viewModel.setVolumeReversed(it) },
                     onSetFullScreenMode = { viewModel.setFullScreenMode(it) },
-                    onSelectColorMode = { viewModel.setColorMode(it) }
+                    onSelectColorMode = { viewModel.setColorMode(it) },
+                    onSelectAppTheme = { viewModel.setAppTheme(it) }
                 )
             }
         }
@@ -237,7 +238,8 @@ fun MainDashboardScreen(
     onToggleVolumePaging: (Boolean) -> Unit,
     onToggleVolumeReversed: (Boolean) -> Unit,
     onSetFullScreenMode: (Boolean) -> Unit,
-    onSelectColorMode: (ReadingColorMode) -> Unit
+    onSelectColorMode: (ReadingColorMode) -> Unit,
+    onSelectAppTheme: (AppThemeOption) -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -370,10 +372,12 @@ fun MainDashboardScreen(
                                 onDeleteReminder = onDeleteReminder
                             )
                             4 -> SettingsTab(
+                                appTheme = state.appTheme,
                                 volumePagingEnabled = state.volumePagingEnabled,
                                 volumeReversed = state.volumeReversed,
                                 fullScreenMode = state.fullScreenMode,
                                 colorMode = state.colorMode,
+                                onSelectAppTheme = onSelectAppTheme,
                                 onToggleVolumePaging = onToggleVolumePaging,
                                 onToggleVolumeReversed = onToggleVolumeReversed,
                                 onSetFullScreenMode = onSetFullScreenMode,
@@ -393,24 +397,24 @@ private fun HomeTab(
     onOpenReader: (Int) -> Unit,
     onOpenTab: (Int) -> Unit
 ) {
-    var showGoToPageDialog by remember { mutableStateOf(false) }
     val currentPara = QuranIndex.getParaForPage(state.lastReadPage)
+    val ext = LocalQuranExtendedColors.current
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = 14.dp),
+        contentPadding = PaddingValues(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Building Banner: Large bold centered "قرآن مجید" + compact top-left monogram
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(225.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(EmeraldDeep),
+                    .height(178.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(ext.heroScrimBase),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -427,24 +431,24 @@ private fun HomeTab(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    EmeraldDeep.copy(alpha = 0.36f),
-                                    EmeraldDeep.copy(alpha = 0.50f),
-                                    EmeraldDeep.copy(alpha = 0.38f)
+                                    ext.heroScrimBase.copy(alpha = 0.34f),
+                                    ext.heroScrimBase.copy(alpha = 0.48f),
+                                    ext.heroScrimBase.copy(alpha = 0.36f)
                                 )
                             )
                         )
                 )
 
-                // Smaller Al-Nibras monogram in the visual top-left corner
+                // Compact Al-Asr Taleemi Markaz monogram in the visual top-left corner
                 Surface(
-                    color = EmeraldDeep,
+                    color = ext.monogramBg,
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.2.dp, GoldBright),
+                    border = BorderStroke(1.2.dp, ext.monogramBorder),
                     shadowElevation = 4.dp,
                     modifier = Modifier
                         .align(AbsoluteAlignment.TopLeft)
-                        .padding(12.dp)
-                        .size(54.dp)
+                        .padding(10.dp)
+                        .size(48.dp)
                         .testTag("hero_monogram_badge")
                 ) {
                     Image(
@@ -460,8 +464,8 @@ private fun HomeTab(
                     style = TextStyle(
                         fontFamily = AmiriArabicFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 54.sp,
-                        lineHeight = 70.sp,
+                        fontSize = 48.sp,
+                        lineHeight = 62.sp,
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
@@ -477,145 +481,88 @@ private fun HomeTab(
             }
         }
 
-        // Prominent label directly below the building image and above the resume box
+        // Prominent compact label directly below the building image
         item {
             Text(
                 text = stringResource(R.string.offline_only_label),
                 fontFamily = JameelNooriFontFamily,
-                fontSize = 24.sp,
-                lineHeight = 48.sp,
+                fontSize = 21.sp,
+                lineHeight = 36.sp,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 2.dp)
                     .testTag("home_offline_label")
             )
         }
 
-        // Unified Last-Read + Resume Reading Card/Button (below the building)
+        // Slim single-row Resume Reading bar (soft light delicate gold)
         item {
+            val pageBadge = when (state.lastReadPage) {
+                0 -> stringResource(R.string.title_page_label)
+                1 -> stringResource(R.string.index_page_label)
+                else -> "صفحہ ${QuranIndex.toUrduDigits(state.lastReadPage)}"
+            }
+            val metaText = if (currentPara != null) {
+                "$pageBadge • پارہ ${QuranIndex.toUrduDigits(currentPara.number)}"
+            } else {
+                pageBadge
+            }
+
             Surface(
                 onClick = { onOpenReader(state.lastReadPage) },
-                color = GoldAccent,
-                contentColor = Color(0xFF1F1600),
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.2.dp, Color(0xFFFFE59E)),
-                shadowElevation = 4.dp,
+                color = ext.resumeCardBg,
+                contentColor = ext.resumeCardInk,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, ext.resumeCardBorder),
+                shadowElevation = 1.dp,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(48.dp)
                     .testTag("resume_reading_button")
             ) {
-                Column(
+                Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .fillMaxSize()
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.last_read_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color(0xFF1F1600)
-                        )
-                        val pageBadge = when (state.lastReadPage) {
-                            0 -> stringResource(R.string.title_page_label)
-                            1 -> stringResource(R.string.index_page_label)
-                            else -> "صفحہ ${QuranIndex.toUrduDigits(state.lastReadPage)}"
-                        }
-                        Surface(
-                            color = EmeraldDeep.copy(alpha = 0.14f),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                text = if (currentPara != null) {
-                                    "$pageBadge • پارہ ${QuranIndex.toUrduDigits(currentPara.number)}"
-                                } else {
-                                    pageBadge
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFF1A1200),
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = Color(0xFF1F1600).copy(alpha = 0.18f)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
-                            tint = Color(0xFF1F1600)
+                            tint = ext.resumeCardInk,
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.resume_reading),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color(0xFF1F1600)
+                            style = MaterialTheme.typography.titleSmall,
+                            color = ext.resumeCardInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Surface(
+                        color = ext.resumeBadgeBg,
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = metaText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ext.resumeCardInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
             }
         }
 
-        // Action Buttons Row (below the building)
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = { onOpenReader(0) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp)
-                        .testTag("open_title_page_button"),
-                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.open_title_page),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = { showGoToPageDialog = true },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(50.dp)
-                        .testTag("home_goto_page_button"),
-                    border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Pin,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.go_to_page),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
-        }
-
-        // Single 30-Para List Entry (replaces individual preview cards & extra home items)
+        // Compact 30-Para List Entry
         item {
             Card(
                 modifier = Modifier
@@ -624,30 +571,31 @@ private fun HomeTab(
                     .clickable { onOpenTab(1) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ListAlt,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.paras_header),
                             style = MaterialTheme.typography.titleMedium,
@@ -656,50 +604,112 @@ private fun HomeTab(
                     }
                     Text(
                         text = "مکمل فہرست",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
         }
-    }
 
-    if (showGoToPageDialog) {
-        var pageInput by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showGoToPageDialog = false },
-            title = { Text(stringResource(R.string.go_to_page)) },
-            text = {
-                OutlinedTextField(
-                    value = pageInput,
-                    onValueChange = { pageInput = it },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    placeholder = { Text("۰ تا ۵۵۸") },
+        // Daily Rotating Reformative Verse Card ("آج کی آیت") positioned to fit without scrolling
+        item {
+            val todayAyah = remember(state.currentEpochDay) {
+                DailyAyahs.getAyahForCalendar()
+            }
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("daily_ayah_card"),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, ext.resumeCardBorder.copy(alpha = 0.85f)),
+                shape = RoundedCornerShape(18.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("home_goto_page_input")
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val parsed = QuranIndex.parsePageNumberInput(pageInput)
-                        if (parsed != null) {
-                            showGoToPageDialog = false
-                            onOpenReader(parsed.coerceAtLeast(0))
-                        }
-                    },
-                    modifier = Modifier.testTag("home_goto_confirm_btn")
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(stringResource(R.string.go_action))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showGoToPageDialog = false }) {
-                    Text(stringResource(R.string.cancel_action))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        HorizontalDivider(
+                            modifier = Modifier.weight(1f),
+                            thickness = 1.dp,
+                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = stringResource(R.string.today_ayah_heading),
+                            fontFamily = JameelNooriFontFamily,
+                            fontSize = 23.sp,
+                            lineHeight = 38.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .testTag("daily_ayah_heading")
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.weight(1f),
+                            thickness = 1.dp,
+                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = todayAyah.arabicText,
+                        fontFamily = AmiriArabicFontFamily,
+                        fontSize = 22.sp,
+                        lineHeight = 38.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("daily_ayah_arabic")
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.fillMaxWidth(0.5f),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = todayAyah.urduTranslation,
+                        fontFamily = JameelNooriFontFamily,
+                        fontSize = 17.sp,
+                        lineHeight = 30.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("daily_ayah_translation")
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)} • ${todayAyah.topic}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                        )
+                    }
                 }
             }
-        )
+        }
     }
 }

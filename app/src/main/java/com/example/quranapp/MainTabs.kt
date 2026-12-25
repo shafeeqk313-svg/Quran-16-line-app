@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Brightness5
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Fullscreen
@@ -633,10 +635,12 @@ fun RemindersTab(
 
 @Composable
 fun SettingsTab(
+    appTheme: AppThemeOption,
     volumePagingEnabled: Boolean,
     volumeReversed: Boolean,
     fullScreenMode: Boolean,
     colorMode: ReadingColorMode,
+    onSelectAppTheme: (AppThemeOption) -> Unit,
     onToggleVolumePaging: (Boolean) -> Unit,
     onToggleVolumeReversed: (Boolean) -> Unit,
     onSetFullScreenMode: (Boolean) -> Unit,
@@ -655,6 +659,115 @@ fun SettingsTab(
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground
             )
+        }
+
+        // 5 Complete App Themes Selector Card
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.ColorLens,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.app_themes_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.app_themes_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppThemeSwatchCard(
+                            title = stringResource(R.string.theme_classic_light),
+                            bgColor = Color(0xFFFAF6EE),
+                            accentColor = Color(0xFF0C5037),
+                            goldColor = Color(0xFFFBF1D3),
+                            inkColor = Color(0xFF1A201D),
+                            selected = appTheme == AppThemeOption.CLASSIC_LIGHT,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("app_theme_classic_light"),
+                            onClick = { onSelectAppTheme(AppThemeOption.CLASSIC_LIGHT) }
+                        )
+                        AppThemeSwatchCard(
+                            title = stringResource(R.string.theme_deep_navy),
+                            bgColor = Color(0xFF0A1624),
+                            accentColor = Color(0xFF7CB7F0),
+                            goldColor = Color(0xFFE8C56E),
+                            inkColor = Color(0xFFECF2F9),
+                            selected = appTheme == AppThemeOption.DEEP_NAVY,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("app_theme_deep_navy"),
+                            onClick = { onSelectAppTheme(AppThemeOption.DEEP_NAVY) }
+                        )
+                        AppThemeSwatchCard(
+                            title = stringResource(R.string.theme_dark_emerald),
+                            bgColor = Color(0xFF081712),
+                            accentColor = Color(0xFF6CD1A5),
+                            goldColor = Color(0xFFE5BA5C),
+                            inkColor = Color(0xFFF0EBE0),
+                            selected = appTheme == AppThemeOption.DARK_EMERALD,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("app_theme_dark_emerald"),
+                            onClick = { onSelectAppTheme(AppThemeOption.DARK_EMERALD) }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AppThemeSwatchCard(
+                            title = stringResource(R.string.theme_charcoal_dark),
+                            bgColor = Color(0xFF101216),
+                            accentColor = Color(0xFFE7C46E),
+                            goldColor = Color(0xFFC9B48B),
+                            inkColor = Color(0xFFEEECE6),
+                            selected = appTheme == AppThemeOption.CHARCOAL_DARK,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("app_theme_charcoal_dark"),
+                            onClick = { onSelectAppTheme(AppThemeOption.CHARCOAL_DARK) }
+                        )
+                        AppThemeSwatchCard(
+                            title = stringResource(R.string.theme_royal_plum),
+                            bgColor = Color(0xFF180D14),
+                            accentColor = Color(0xFFE8B4C8),
+                            goldColor = Color(0xFFEAC88A),
+                            inkColor = Color(0xFFF6ECF0),
+                            selected = appTheme == AppThemeOption.ROYAL_PLUM,
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("app_theme_royal_plum"),
+                            onClick = { onSelectAppTheme(AppThemeOption.ROYAL_PLUM) }
+                        )
+                    }
+                }
+            }
         }
 
         // Volume Button Paging Card
@@ -984,6 +1097,78 @@ private fun ColorModeChoiceCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+@Composable
+private fun AppThemeSwatchCard(
+    title: String,
+    bgColor: Color,
+    accentColor: Color,
+    goldColor: Color,
+    inkColor: Color,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier
+            .height(84.dp)
+            .clickable(onClick = onClick),
+        color = bgColor,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(
+            width = if (selected) 2.5.dp else 1.dp,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+        ),
+        shadowElevation = if (selected) 3.dp else 0.dp
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = title,
+                    tint = accentColor,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .size(16.dp)
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .background(accentColor)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .clip(CircleShape)
+                            .background(goldColor)
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = inkColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

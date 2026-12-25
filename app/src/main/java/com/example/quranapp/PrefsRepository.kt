@@ -17,6 +17,20 @@ enum class ReadingColorMode(val key: String) {
     }
 }
 
+enum class AppThemeOption(val key: String, val isDark: Boolean) {
+    CLASSIC_LIGHT("classic_light", false),
+    DEEP_NAVY("deep_navy", true),
+    DARK_EMERALD("dark_emerald", true),
+    CHARCOAL_DARK("charcoal_dark", true),
+    ROYAL_PLUM("royal_plum", true);
+
+    companion object {
+        fun fromKey(key: String?): AppThemeOption {
+            return entries.firstOrNull { it.key == key } ?: CLASSIC_LIGHT
+        }
+    }
+}
+
 enum class BookmarkType(
     val key: String,
     val defaultUrduLabel: String,
@@ -65,6 +79,19 @@ class PrefsRepository(context: Context) {
 
     fun setColorMode(mode: ReadingColorMode) {
         prefs.edit { putString(KEY_COLOR_MODE, mode.key) }
+    }
+
+    fun getAppTheme(): AppThemeOption {
+        val saved = prefs.getString(KEY_APP_THEME, null)
+        return if (saved != null) {
+            AppThemeOption.fromKey(saved)
+        } else {
+            AppThemeOption.CLASSIC_LIGHT
+        }
+    }
+
+    fun setAppTheme(theme: AppThemeOption) {
+        prefs.edit { putString(KEY_APP_THEME, theme.key) }
     }
 
     fun isVolumePagingEnabled(): Boolean = prefs.getBoolean(KEY_VOLUME_PAGING_ENABLED, true)
@@ -228,6 +255,7 @@ class PrefsRepository(context: Context) {
         private const val PREFS_NAME = "quran_hafiz_prefs"
         private const val KEY_LAST_READ_PAGE = "last_read_page"
         private const val KEY_COLOR_MODE = "reading_color_mode"
+        private const val KEY_APP_THEME = "app_theme"
         private const val KEY_VOLUME_PAGING_ENABLED = "volume_paging_enabled"
         private const val KEY_VOLUME_REVERSED = "volume_reversed"
         private const val KEY_FULL_SCREEN_MODE = "full_screen_mode"

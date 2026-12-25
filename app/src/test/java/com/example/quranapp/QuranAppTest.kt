@@ -49,5 +49,41 @@ class QuranAppTest {
         assertEquals("سبق", BookmarkType.SABAQ.defaultUrduLabel)
         assertEquals("سبقی", BookmarkType.SABQI.defaultUrduLabel)
         assertEquals("منزل", BookmarkType.MANZIL.defaultUrduLabel)
+
+        assertEquals(5, AppThemeOption.entries.size)
+        assertEquals(AppThemeOption.DEEP_NAVY, AppThemeOption.fromKey("deep_navy"))
+        assertEquals(AppThemeOption.ROYAL_PLUM, AppThemeOption.fromKey("royal_plum"))
+        assertEquals(AppThemeOption.CLASSIC_LIGHT, AppThemeOption.fromKey("missing"))
+    }
+
+    @Test
+    fun verify30DailyAyahsRotation() {
+        assertEquals(30, DailyAyahs.ayahs.size)
+        DailyAyahs.ayahs.forEachIndexed { idx, ayah ->
+            assertEquals(idx + 1, ayah.number)
+            org.junit.Assert.assertTrue(ayah.arabicText.isNotBlank())
+            org.junit.Assert.assertTrue(ayah.urduTranslation.isNotBlank())
+            org.junit.Assert.assertTrue(ayah.surahName.isNotBlank())
+            org.junit.Assert.assertTrue(ayah.ayahNumber > 0)
+        }
+
+        val morning = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.JANUARY, 10, 6, 0, 0)
+        }
+        val night = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.JANUARY, 10, 23, 55, 0)
+        }
+        val nextDay = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.JANUARY, 11, 0, 5, 0)
+        }
+        val after30Days = java.util.Calendar.getInstance().apply {
+            set(2026, java.util.Calendar.FEBRUARY, 9, 8, 0, 0)
+        }
+
+        val first = DailyAyahs.getAyahForCalendar(morning)
+        assertEquals(first, DailyAyahs.getAyahForCalendar(night))
+        val second = DailyAyahs.getAyahForCalendar(nextDay)
+        org.junit.Assert.assertNotEquals(first.number, second.number)
+        assertEquals(first.number, DailyAyahs.getAyahForCalendar(after30Days).number)
     }
 }

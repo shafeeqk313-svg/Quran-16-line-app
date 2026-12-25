@@ -119,6 +119,7 @@ data class ReaderUiState(
     val totalPages: Int = 0,
     val initialPage: Int = 0,
     val colorMode: ReadingColorMode = ReadingColorMode.DAY,
+    val appTheme: AppThemeOption = AppThemeOption.CLASSIC_LIGHT,
     val volumePagingEnabled: Boolean = true,
     val volumeReversed: Boolean = false,
     val fullScreenMode: Boolean = false,
@@ -133,6 +134,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     private val _uiState = MutableStateFlow(
         ReaderUiState(
             colorMode = repo.getColorMode(),
+            appTheme = repo.getAppTheme(),
             volumePagingEnabled = repo.isVolumePagingEnabled(),
             volumeReversed = repo.isVolumeReversed(),
             fullScreenMode = repo.isFullScreenMode(),
@@ -253,7 +255,7 @@ class ReaderActivity : ComponentActivity() {
             LaunchedEffect(state.fullScreenMode) {
                 applyFullScreenMode(state.fullScreenMode)
             }
-            QuranMajeedTheme(darkTheme = state.colorMode == ReadingColorMode.DARK) {
+            QuranMajeedTheme(appTheme = state.appTheme) {
                 ReaderScreen(
                     state = state,
                     viewModel = viewModel,
