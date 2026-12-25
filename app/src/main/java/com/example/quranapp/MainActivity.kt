@@ -185,7 +185,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(appTheme = theme) }
     }
 }
-
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
@@ -390,7 +389,6 @@ fun MainDashboardScreen(
         }
     }
 }
-
 @Composable
 private fun HomeTab(
     state: MainUiState,
@@ -468,4 +466,249 @@ private fun HomeTab(
                         lineHeight = 62.sp,
                         color = Color.White,
                         textAlign = TextAlign.Center,
-                        shadow = Shad
+                        shadow = Shadow(
+                            color = Color.Black.copy(alpha = 0.78f),
+                            offset = Offset(0f, 4f),
+                            blurRadius = 14f
+                        )
+                    ),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .testTag("hero_quran_title")
+                )
+            }
+        }
+
+        // Prominent compact label directly below the building image
+        item {
+            Text(
+                text = stringResource(R.string.offline_only_label),
+                fontFamily = JameelNooriFontFamily,
+                fontSize = 21.sp,
+                lineHeight = 36.sp,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("home_offline_label")
+            )
+        }
+
+        // Daily Rotating Reformative Verse Card ("آج کی آیت") moved above Resume Reading
+        item {
+            val todayAyah = remember(state.currentEpochDay) {
+                DailyAyahs.getAyahForCalendar()
+            }
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("daily_ayah_card"),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ),
+                border = BorderStroke(1.dp, ext.resumeCardBorder.copy(alpha = 0.85f)),
+                shape = RoundedCornerShape(18.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        HorizontalDivider(
+                            modifier = Modifier.weight(1f),
+                            thickness = 1.dp,
+                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = stringResource(R.string.today_ayah_heading),
+                            fontFamily = JameelNooriFontFamily,
+                            fontSize = 23.sp,
+                            lineHeight = 38.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp)
+                                .testTag("daily_ayah_heading")
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.weight(1f),
+                            thickness = 1.dp,
+                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = todayAyah.arabicText,
+                        fontFamily = AmiriArabicFontFamily,
+                        fontSize = 22.sp,
+                        lineHeight = 38.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("daily_ayah_arabic")
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    HorizontalDivider(
+                        modifier = Modifier.fillMaxWidth(0.5f),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = todayAyah.urduTranslation,
+                        fontFamily = JameelNooriFontFamily,
+                        fontSize = 17.sp,
+                        lineHeight = 30.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("daily_ayah_translation")
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)} • ${todayAyah.topic}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Enlarged Resume Reading bar moved below Today's Ayah (height increased to 64.dp)
+        item {
+            val pageBadge = when (state.lastReadPage) {
+                0 -> stringResource(R.string.title_page_label)
+                1 -> stringResource(R.string.index_page_label)
+                else -> "صفحہ ${QuranIndex.toUrduDigits(state.lastReadPage)}"
+            }
+            val metaText = if (currentPara != null) {
+                "$pageBadge • پارہ ${QuranIndex.toUrduDigits(currentPara.number)}"
+            } else {
+                pageBadge
+            }
+
+            Surface(
+                onClick = { onOpenReader(state.lastReadPage) },
+                color = ext.resumeCardBg,
+                contentColor = ext.resumeCardInk,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.2.dp, ext.resumeCardBorder),
+                shadowElevation = 2.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .testTag("resume_reading_button")
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                            contentDescription = null,
+                            tint = ext.resumeCardInk,
+                            modifier = Modifier.size(26.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(R.string.resume_reading),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontSize = 19.sp,
+                            color = ext.resumeCardInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Surface(
+                        color = ext.resumeBadgeBg,
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(
+                            text = metaText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ext.resumeCardInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Compact 30-Para List Entry
+        item {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("view_all_paras_btn")
+                    .clickable { onOpenTab(1) },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ListAlt,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = stringResource(R.string.paras_header),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Text(
+                        text = "مکمل فہرست",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+    }
+}
