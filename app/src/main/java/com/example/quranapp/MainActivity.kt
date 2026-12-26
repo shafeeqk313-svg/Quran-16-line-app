@@ -15,12 +15,10 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,8 +31,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -78,6 +77,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,6 +89,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.quranapp.ui.theme.AmiriArabicFontFamily
+import com.example.quranapp.ui.theme.AmiriQuranFontFamily
 import com.example.quranapp.ui.theme.JameelNooriFontFamily
 import com.example.quranapp.ui.theme.LocalQuranExtendedColors
 import com.example.quranapp.ui.theme.QuranMajeedTheme
@@ -185,6 +186,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(appTheme = theme) }
     }
 }
+
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
@@ -348,8 +350,7 @@ fun MainDashboardScreen(
                         when (selectedTab) {
                             0 -> HomeTab(
                                 state = state,
-                                onOpenReader = onOpenReader,
-                                onOpenTab = { selectedTab = it }
+                                onOpenReader = onOpenReader
                             )
                             1 -> ParaIndexTab(onOpenPage = onOpenReader)
                             2 -> BookmarksTab(
@@ -389,29 +390,60 @@ fun MainDashboardScreen(
         }
     }
 }
+
 @Composable
 private fun HomeTab(
     state: MainUiState,
-    onOpenReader: (Int) -> Unit,
-    onOpenTab: (Int) -> Unit
+    onOpenReader: (Int) -> Unit
 ) {
     val currentPara = QuranIndex.getParaForPage(state.lastReadPage)
     val ext = LocalQuranExtendedColors.current
+    val todayAyah = remember(state.currentEpochDay) {
+        DailyAyahs.getAyahForCalendar()
+    }
+    val pageBadge = when (state.lastReadPage) {
+        0 -> stringResource(R.string.title_page_label)
+        1 -> stringResource(R.string.index_page_label)
+        else -> "صفحہ ${QuranIndex.toUrduDigits(state.lastReadPage)}"
+    }
+    val metaText = if (currentPara != null) {
+        "$pageBadge • پارہ ${QuranIndex.toUrduDigits(currentPara.number)}"
+    } else {
+        pageBadge
+    }
 
-    LazyColumn(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 14.dp),
-        contentPadding = PaddingValues(vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        // Building Banner: Enlarged height (230.dp) for better visibility
-        item {
-            Box(
-                modifier = Modifier
+        val useFlexibleBanner = maxHeight >= 600.dp
+        val scrollModifier = if (useFlexibleBanner) {
+            Modifier.fillMaxSize()
+        } else {
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        }
+
+        Column(
+            modifier = scrollModifier,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Taller Building Banner expanding downward to fill available empty space
+            val bannerModifier = if (useFlexibleBanner) {
+                Modifier
                     .fillMaxWidth()
-                    .height(230.dp)
-                    .clip(RoundedCornerShape(22.dp))
+                    .weight(1f)
+            } else {
+                Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+            }
+
+            Box(
+                modifier = bannerModifier
+                    .clip(RoundedCornerShape(24.dp))
                     .background(ext.heroScrimBase),
                 contentAlignment = Alignment.Center
             ) {
@@ -445,8 +477,8 @@ private fun HomeTab(
                     shadowElevation = 4.dp,
                     modifier = Modifier
                         .align(AbsoluteAlignment.TopLeft)
-                        .padding(10.dp)
-                        .size(48.dp)
+                        .padding(12.dp)
+                        .size(52.dp)
                         .testTag("hero_monogram_badge")
                 ) {
                     Image(
@@ -462,8 +494,8 @@ private fun HomeTab(
                     style = TextStyle(
                         fontFamily = AmiriArabicFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 48.sp,
-                        lineHeight = 62.sp,
+                        fontSize = 52.sp,
+                        lineHeight = 68.sp,
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
@@ -477,28 +509,21 @@ private fun HomeTab(
                         .testTag("hero_quran_title")
                 )
             }
-        }
 
-        // Prominent compact label directly below the building image
-        item {
+            // Prominent compact label directly below the building image
             Text(
                 text = stringResource(R.string.offline_only_label),
                 fontFamily = JameelNooriFontFamily,
-                fontSize = 21.sp,
-                lineHeight = 36.sp,
+                fontSize = 22.sp,
+                lineHeight = 38.sp,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("home_offline_label")
             )
-        }
 
-        // Daily Rotating Reformative Verse Card ("آج کی آیت") moved above Resume Reading
-        item {
-            val todayAyah = remember(state.currentEpochDay) {
-                DailyAyahs.getAyahForCalendar()
-            }
+            // Daily Rotating Reformative Verse Card ("آج کی آیت")
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -507,13 +532,13 @@ private fun HomeTab(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
                 border = BorderStroke(1.dp, ext.resumeCardBorder.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(
@@ -529,8 +554,8 @@ private fun HomeTab(
                         Text(
                             text = stringResource(R.string.today_ayah_heading),
                             fontFamily = JameelNooriFontFamily,
-                            fontSize = 23.sp,
-                            lineHeight = 38.sp,
+                            fontSize = 25.sp,
+                            lineHeight = 42.sp,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -544,33 +569,36 @@ private fun HomeTab(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = todayAyah.arabicText,
-                        fontFamily = AmiriArabicFontFamily,
-                        fontSize = 22.sp,
-                        lineHeight = 38.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
+                        style = TextStyle(
+                            fontFamily = AmiriQuranFontFamily,
+                            fontSize = 24.sp,
+                            lineHeight = 48.sp,
+                            color = ext.dailyAyahArabicColor,
+                            textAlign = TextAlign.Center,
+                            textDirection = TextDirection.Rtl
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("daily_ayah_arabic")
                     )
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(0.5f),
+                        modifier = Modifier.fillMaxWidth(0.55f),
                         thickness = 1.dp,
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = todayAyah.urduTranslation,
                         fontFamily = JameelNooriFontFamily,
-                        fontSize = 17.sp,
-                        lineHeight = 30.sp,
+                        fontSize = 18.sp,
+                        lineHeight = 32.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -578,46 +606,33 @@ private fun HomeTab(
                             .testTag("daily_ayah_translation")
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(9.dp)
                     ) {
                         Text(
                             text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)} • ${todayAyah.topic}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
                         )
                     }
                 }
             }
-        }
 
-        // Enlarged Resume Reading bar moved below Today's Ayah (height increased to 64.dp)
-        item {
-            val pageBadge = when (state.lastReadPage) {
-                0 -> stringResource(R.string.title_page_label)
-                1 -> stringResource(R.string.index_page_label)
-                else -> "صفحہ ${QuranIndex.toUrduDigits(state.lastReadPage)}"
-            }
-            val metaText = if (currentPara != null) {
-                "$pageBadge • پارہ ${QuranIndex.toUrduDigits(currentPara.number)}"
-            } else {
-                pageBadge
-            }
-
+            // Enlarged soft light-gold Resume Reading button placed below Today's Ayah
             Surface(
                 onClick = { onOpenReader(state.lastReadPage) },
                 color = ext.resumeCardBg,
                 contentColor = ext.resumeCardInk,
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.2.dp, ext.resumeCardBorder),
+                border = BorderStroke(1.dp, ext.resumeCardBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(62.dp)
                     .testTag("resume_reading_button")
             ) {
                 Row(
@@ -632,13 +647,12 @@ private fun HomeTab(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
                             tint = ext.resumeCardInk,
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(24.dp)
                         )
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.resume_reading),
                             style = MaterialTheme.typography.titleMedium,
-                            fontSize = 19.sp,
                             color = ext.resumeCardInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -647,7 +661,7 @@ private fun HomeTab(
 
                     Surface(
                         color = ext.resumeBadgeBg,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(9.dp)
                     ) {
                         Text(
                             text = metaText,
@@ -658,55 +672,6 @@ private fun HomeTab(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
-                }
-            }
-        }
-
-        // Compact 30-Para List Entry
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("view_all_paras_btn")
-                    .clickable { onOpenTab(1) },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ListAlt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.paras_header),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Text(
-                        text = "مکمل فہرست",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
                 }
             }
         }

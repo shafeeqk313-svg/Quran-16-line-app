@@ -50,7 +50,8 @@ data class QuranExtendedColors(
     val resumeBadgeBg: Color,
     val heroScrimBase: Color,
     val monogramBg: Color,
-    val monogramBorder: Color
+    val monogramBorder: Color,
+    val dailyAyahArabicColor: Color
 )
 
 private val ClassicLightScheme = lightColorScheme(
@@ -177,7 +178,8 @@ private fun extendedColorsFor(option: AppThemeOption): QuranExtendedColors {
             resumeBadgeBg = Color(0x220C5037),
             heroScrimBase = EmeraldDeep,
             monogramBg = Color(0xFF131C25),
-            monogramBorder = GoldBright
+            monogramBorder = GoldBright,
+            dailyAyahArabicColor = Color(0xFF0D2B52)
         )
         AppThemeOption.DEEP_NAVY -> QuranExtendedColors(
             resumeCardBg = Color(0xFFF4E8C4),
@@ -186,7 +188,8 @@ private fun extendedColorsFor(option: AppThemeOption): QuranExtendedColors {
             resumeBadgeBg = Color(0x1F0A1624),
             heroScrimBase = Color(0xFF0A1624),
             monogramBg = Color(0xFF131C25),
-            monogramBorder = Color(0xFFE8C56E)
+            monogramBorder = Color(0xFFE8C56E),
+            dailyAyahArabicColor = Color(0xFF9AC8FA)
         )
         AppThemeOption.DARK_EMERALD -> QuranExtendedColors(
             resumeCardBg = Color(0xFFF4E8C4),
@@ -195,7 +198,8 @@ private fun extendedColorsFor(option: AppThemeOption): QuranExtendedColors {
             resumeBadgeBg = Color(0x22081712),
             heroScrimBase = EmeraldDeep,
             monogramBg = Color(0xFF131C25),
-            monogramBorder = GoldBright
+            monogramBorder = GoldBright,
+            dailyAyahArabicColor = Color(0xFF92C5F5)
         )
         AppThemeOption.CHARCOAL_DARK -> QuranExtendedColors(
             resumeCardBg = Color(0xFFF3E6C3),
@@ -204,7 +208,8 @@ private fun extendedColorsFor(option: AppThemeOption): QuranExtendedColors {
             resumeBadgeBg = Color(0x22101216),
             heroScrimBase = Color(0xFF101216),
             monogramBg = Color(0xFF131C25),
-            monogramBorder = Color(0xFFE7C46E)
+            monogramBorder = Color(0xFFE7C46E),
+            dailyAyahArabicColor = Color(0xFF9CC8F7)
         )
         AppThemeOption.ROYAL_PLUM -> QuranExtendedColors(
             resumeCardBg = Color(0xFFF6EAD0),
@@ -213,7 +218,8 @@ private fun extendedColorsFor(option: AppThemeOption): QuranExtendedColors {
             resumeBadgeBg = Color(0x22180D14),
             heroScrimBase = Color(0xFF240F1C),
             monogramBg = Color(0xFF131C25),
-            monogramBorder = Color(0xFFEAC88A)
+            monogramBorder = Color(0xFFEAC88A),
+            dailyAyahArabicColor = Color(0xFFA2CBFA)
         )
     }
 }
@@ -235,7 +241,12 @@ val JameelNooriFontFamily = FontFamily(
 )
 
 val AmiriArabicFontFamily = FontFamily(
-    Font(R.font.amiri, FontWeight.Normal)
+    Font(R.font.amiri, FontWeight.Normal),
+    Font(R.font.amiri, FontWeight.Bold)
+)
+
+val AmiriQuranFontFamily = FontFamily(
+    Font(R.font.amiri_quran, FontWeight.Normal)
 )
 
 val QuranUrduTypography = Typography(
