@@ -415,9 +415,9 @@ private fun HomeTab(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        val useFlexibleBanner = maxHeight >= 600.dp
+        val useFlexibleBanner = maxHeight >= 520.dp
         val scrollModifier = if (useFlexibleBanner) {
             Modifier.fillMaxSize()
         } else {
@@ -428,9 +428,9 @@ private fun HomeTab(
 
         Column(
             modifier = scrollModifier,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Taller Building Banner expanding downward to fill available empty space
+            // Large HD Building Banner extending generously down the screen
             val bannerModifier = if (useFlexibleBanner) {
                 Modifier
                     .fillMaxWidth()
@@ -438,12 +438,12 @@ private fun HomeTab(
             } else {
                 Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
+                    .height(320.dp)
             }
 
             Box(
                 modifier = bannerModifier
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(RoundedCornerShape(22.dp))
                     .background(ext.heroScrimBase),
                 contentAlignment = Alignment.Center
             ) {
@@ -454,16 +454,16 @@ private fun HomeTab(
                     modifier = Modifier.matchParentSize()
                 )
 
-                // Balanced translucent scrim so the building stays visible and title is crisp
+                // Lighter crystal-clear scrim so the HD building stays vivid and title pops
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    ext.heroScrimBase.copy(alpha = 0.34f),
-                                    ext.heroScrimBase.copy(alpha = 0.48f),
-                                    ext.heroScrimBase.copy(alpha = 0.36f)
+                                    ext.heroScrimBase.copy(alpha = 0.16f),
+                                    ext.heroScrimBase.copy(alpha = 0.28f),
+                                    ext.heroScrimBase.copy(alpha = 0.20f)
                                 )
                             )
                         )
@@ -478,7 +478,7 @@ private fun HomeTab(
                     modifier = Modifier
                         .align(AbsoluteAlignment.TopLeft)
                         .padding(12.dp)
-                        .size(52.dp)
+                        .size(54.dp)
                         .testTag("hero_monogram_badge")
                 ) {
                     Image(
@@ -494,14 +494,14 @@ private fun HomeTab(
                     style = TextStyle(
                         fontFamily = AmiriArabicFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 52.sp,
-                        lineHeight = 68.sp,
+                        fontSize = 56.sp,
+                        lineHeight = 72.sp,
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
-                            color = Color.Black.copy(alpha = 0.78f),
+                            color = Color.Black.copy(alpha = 0.80f),
                             offset = Offset(0f, 4f),
-                            blurRadius = 14f
+                            blurRadius = 16f
                         )
                     ),
                     modifier = Modifier
@@ -510,12 +510,12 @@ private fun HomeTab(
                 )
             }
 
-            // Prominent compact label directly below the building image
+            // Compact label directly below the large building image
             Text(
                 text = stringResource(R.string.offline_only_label),
                 fontFamily = JameelNooriFontFamily,
-                fontSize = 22.sp,
-                lineHeight = 38.sp,
+                fontSize = 19.sp,
+                lineHeight = 30.sp,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -523,7 +523,7 @@ private fun HomeTab(
                     .testTag("home_offline_label")
             )
 
-            // Daily Rotating Reformative Verse Card ("آج کی آیت")
+            // Compact Daily Rotating Reformative Verse Card ("آج کی آیت")
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -532,13 +532,13 @@ private fun HomeTab(
                     containerColor = MaterialTheme.colorScheme.surface
                 ),
                 border = BorderStroke(1.dp, ext.resumeCardBorder.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(
@@ -554,12 +554,12 @@ private fun HomeTab(
                         Text(
                             text = stringResource(R.string.today_ayah_heading),
                             fontFamily = JameelNooriFontFamily,
-                            fontSize = 25.sp,
-                            lineHeight = 42.sp,
+                            fontSize = 20.sp,
+                            lineHeight = 30.sp,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .padding(horizontal = 12.dp)
+                                .padding(horizontal = 10.dp)
                                 .testTag("daily_ayah_heading")
                         )
                         HorizontalDivider(
@@ -569,14 +569,14 @@ private fun HomeTab(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
                         text = todayAyah.arabicText,
                         style = TextStyle(
                             fontFamily = AmiriQuranFontFamily,
-                            fontSize = 24.sp,
-                            lineHeight = 48.sp,
+                            fontSize = 21.sp,
+                            lineHeight = 38.sp,
                             color = ext.dailyAyahArabicColor,
                             textAlign = TextAlign.Center,
                             textDirection = TextDirection.Rtl
@@ -586,19 +586,19 @@ private fun HomeTab(
                             .testTag("daily_ayah_arabic")
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(0.55f),
+                        modifier = Modifier.fillMaxWidth(0.5f),
                         thickness = 1.dp,
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
                         text = todayAyah.urduTranslation,
                         fontFamily = JameelNooriFontFamily,
-                        fontSize = 18.sp,
-                        lineHeight = 32.sp,
+                        fontSize = 15.sp,
+                        lineHeight = 25.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -606,33 +606,33 @@ private fun HomeTab(
                             .testTag("daily_ayah_translation")
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-                        shape = RoundedCornerShape(9.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)} • ${todayAyah.topic}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
                         )
                     }
                 }
             }
 
-            // Enlarged soft light-gold Resume Reading button placed below Today's Ayah
+            // Compact soft light-gold Resume Reading button placed below Today's Ayah
             Surface(
                 onClick = { onOpenReader(state.lastReadPage) },
                 color = ext.resumeCardBg,
                 contentColor = ext.resumeCardInk,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, ext.resumeCardBorder),
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(62.dp)
+                    .height(52.dp)
                     .testTag("resume_reading_button")
             ) {
                 Row(
