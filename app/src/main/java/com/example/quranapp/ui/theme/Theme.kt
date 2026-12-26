@@ -18,6 +18,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -237,7 +238,10 @@ val LocalQuranExtendedColors = staticCompositionLocalOf {
 }
 
 val JameelNooriFontFamily = FontFamily(
-    Font(R.font.jameel_noori_nastaleeq, FontWeight.Normal)
+    Font(R.font.jameel_noori_nastaleeq, FontWeight.Normal),
+    Font(R.font.jameel_noori_nastaleeq, FontWeight.Medium),
+    Font(R.font.jameel_noori_nastaleeq_bold, FontWeight.SemiBold),
+    Font(R.font.jameel_noori_nastaleeq_bold, FontWeight.Bold)
 )
 
 val AmiriArabicFontFamily = FontFamily(
@@ -249,79 +253,37 @@ val AmiriQuranFontFamily = FontFamily(
     Font(R.font.amiri_quran, FontWeight.Normal)
 )
 
+private val NastaleeqPlatformStyle = PlatformTextStyle(includeFontPadding = true)
+
+private fun urduStyle(
+    size: Int,
+    lineHeight: Int,
+    weight: FontWeight = FontWeight.Normal
+) = TextStyle(
+    fontFamily = JameelNooriFontFamily,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = 0.sp,
+    platformStyle = NastaleeqPlatformStyle
+)
+
 val QuranUrduTypography = Typography(
-    displaySmall = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 30.sp,
-        lineHeight = 52.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 24.sp,
-        lineHeight = 42.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 21.sp,
-        lineHeight = 36.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 20.sp,
-        lineHeight = 34.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
-        lineHeight = 30.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 26.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 17.sp,
-        lineHeight = 30.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 26.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 22.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 26.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 22.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = JameelNooriFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 20.sp
-    )
+    displayLarge = urduStyle(size = 38, lineHeight = 72, weight = FontWeight.Bold),
+    displayMedium = urduStyle(size = 34, lineHeight = 64, weight = FontWeight.Bold),
+    displaySmall = urduStyle(size = 28, lineHeight = 54, weight = FontWeight.Bold),
+    headlineLarge = urduStyle(size = 26, lineHeight = 50, weight = FontWeight.Bold),
+    headlineMedium = urduStyle(size = 23, lineHeight = 44, weight = FontWeight.SemiBold),
+    headlineSmall = urduStyle(size = 20, lineHeight = 38, weight = FontWeight.SemiBold),
+    titleLarge = urduStyle(size = 19, lineHeight = 36, weight = FontWeight.SemiBold),
+    titleMedium = urduStyle(size = 17, lineHeight = 32, weight = FontWeight.Medium),
+    titleSmall = urduStyle(size = 15, lineHeight = 28, weight = FontWeight.Medium),
+    bodyLarge = urduStyle(size = 16, lineHeight = 32),
+    bodyMedium = urduStyle(size = 14, lineHeight = 28),
+    bodySmall = urduStyle(size = 13, lineHeight = 25),
+    labelLarge = urduStyle(size = 14, lineHeight = 28, weight = FontWeight.Medium),
+    labelMedium = urduStyle(size = 12, lineHeight = 24, weight = FontWeight.Medium),
+    labelSmall = urduStyle(size = 11, lineHeight = 22)
 )
 
 val QuranShapes = Shapes(

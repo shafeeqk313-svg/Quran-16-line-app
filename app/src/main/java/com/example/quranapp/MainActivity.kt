@@ -514,8 +514,10 @@ private fun HomeTab(
             Text(
                 text = stringResource(R.string.offline_only_label),
                 fontFamily = JameelNooriFontFamily,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 19.sp,
-                lineHeight = 30.sp,
+                lineHeight = 34.sp,
+                letterSpacing = 0.sp,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -554,8 +556,10 @@ private fun HomeTab(
                         Text(
                             text = stringResource(R.string.today_ayah_heading),
                             fontFamily = JameelNooriFontFamily,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
-                            lineHeight = 30.sp,
+                            lineHeight = 36.sp,
+                            letterSpacing = 0.sp,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -598,7 +602,8 @@ private fun HomeTab(
                         text = todayAyah.urduTranslation,
                         fontFamily = JameelNooriFontFamily,
                         fontSize = 15.sp,
-                        lineHeight = 25.sp,
+                        lineHeight = 30.sp,
+                        letterSpacing = 0.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
