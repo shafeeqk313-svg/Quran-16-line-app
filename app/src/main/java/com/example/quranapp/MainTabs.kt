@@ -71,13 +71,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.quranapp.ui.theme.AmiriArabicFontFamily
 import com.example.quranapp.ui.theme.GoldAccent
+import com.example.quranapp.ui.theme.JameelNooriFontFamily
 
 @Composable
 fun ParaIndexTab(
@@ -178,11 +180,15 @@ fun ParaIndexTab(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = para.arabicName,
-                                fontFamily = AmiriArabicFontFamily,
-                                fontSize = 22.sp,
-                                lineHeight = 32.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                style = TextStyle(
+                                    fontFamily = JameelNooriFontFamily,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 22.sp,
+                                    lineHeight = 46.sp,
+                                    letterSpacing = 0.sp,
+                                    platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                             )
                             Text(
                                 text = "پارہ ${QuranIndex.toUrduDigits(para.number)}  •  صفحہ ${QuranIndex.toUrduDigits(para.pdfPageIndex)} تا ${QuranIndex.toUrduDigits(endPage)}",

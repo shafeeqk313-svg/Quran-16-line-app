@@ -240,7 +240,7 @@ val LocalQuranExtendedColors = staticCompositionLocalOf {
 val JameelNooriFontFamily = FontFamily(
     Font(R.font.jameel_noori_nastaleeq, FontWeight.Normal),
     Font(R.font.jameel_noori_nastaleeq, FontWeight.Medium),
-    Font(R.font.jameel_noori_nastaleeq_bold, FontWeight.SemiBold),
+    Font(R.font.jameel_noori_nastaleeq, FontWeight.SemiBold),
     Font(R.font.jameel_noori_nastaleeq_bold, FontWeight.Bold)
 )
 
@@ -269,21 +269,21 @@ private fun urduStyle(
 )
 
 val QuranUrduTypography = Typography(
-    displayLarge = urduStyle(size = 38, lineHeight = 72, weight = FontWeight.Bold),
-    displayMedium = urduStyle(size = 34, lineHeight = 64, weight = FontWeight.Bold),
-    displaySmall = urduStyle(size = 28, lineHeight = 54, weight = FontWeight.Bold),
-    headlineLarge = urduStyle(size = 26, lineHeight = 50, weight = FontWeight.Bold),
-    headlineMedium = urduStyle(size = 23, lineHeight = 44, weight = FontWeight.SemiBold),
-    headlineSmall = urduStyle(size = 20, lineHeight = 38, weight = FontWeight.SemiBold),
-    titleLarge = urduStyle(size = 19, lineHeight = 36, weight = FontWeight.SemiBold),
-    titleMedium = urduStyle(size = 17, lineHeight = 32, weight = FontWeight.Medium),
-    titleSmall = urduStyle(size = 15, lineHeight = 28, weight = FontWeight.Medium),
-    bodyLarge = urduStyle(size = 16, lineHeight = 32),
-    bodyMedium = urduStyle(size = 14, lineHeight = 28),
-    bodySmall = urduStyle(size = 13, lineHeight = 25),
-    labelLarge = urduStyle(size = 14, lineHeight = 28, weight = FontWeight.Medium),
-    labelMedium = urduStyle(size = 12, lineHeight = 24, weight = FontWeight.Medium),
-    labelSmall = urduStyle(size = 11, lineHeight = 22)
+    displayLarge = urduStyle(size = 40, lineHeight = 78),
+    displayMedium = urduStyle(size = 34, lineHeight = 68),
+    displaySmall = urduStyle(size = 28, lineHeight = 56),
+    headlineLarge = urduStyle(size = 26, lineHeight = 52),
+    headlineMedium = urduStyle(size = 23, lineHeight = 46),
+    headlineSmall = urduStyle(size = 21, lineHeight = 42),
+    titleLarge = urduStyle(size = 20, lineHeight = 40),
+    titleMedium = urduStyle(size = 18, lineHeight = 36),
+    titleSmall = urduStyle(size = 16, lineHeight = 32),
+    bodyLarge = urduStyle(size = 16, lineHeight = 34),
+    bodyMedium = urduStyle(size = 15, lineHeight = 30),
+    bodySmall = urduStyle(size = 13, lineHeight = 27),
+    labelLarge = urduStyle(size = 15, lineHeight = 30),
+    labelMedium = urduStyle(size = 13, lineHeight = 26),
+    labelSmall = urduStyle(size = 12, lineHeight = 24)
 )
 
 val QuranShapes = Shapes(

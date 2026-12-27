@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -88,7 +89,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.quranapp.ui.theme.AmiriArabicFontFamily
 import com.example.quranapp.ui.theme.AmiriQuranFontFamily
 import com.example.quranapp.ui.theme.JameelNooriFontFamily
 import com.example.quranapp.ui.theme.LocalQuranExtendedColors
@@ -492,10 +492,12 @@ private fun HomeTab(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = TextStyle(
-                        fontFamily = AmiriArabicFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 56.sp,
-                        lineHeight = 72.sp,
+                        fontFamily = JameelNooriFontFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 54.sp,
+                        lineHeight = 104.sp,
+                        letterSpacing = 0.sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = true),
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
@@ -513,13 +515,16 @@ private fun HomeTab(
             // Compact label directly below the large building image
             Text(
                 text = stringResource(R.string.offline_only_label),
-                fontFamily = JameelNooriFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 19.sp,
-                lineHeight = 34.sp,
-                letterSpacing = 0.sp,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    fontFamily = JameelNooriFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 19.sp,
+                    lineHeight = 36.sp,
+                    letterSpacing = 0.sp,
+                    platformStyle = PlatformTextStyle(includeFontPadding = true),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("home_offline_label")
@@ -555,13 +560,16 @@ private fun HomeTab(
                         )
                         Text(
                             text = stringResource(R.string.today_ayah_heading),
-                            fontFamily = JameelNooriFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            lineHeight = 36.sp,
-                            letterSpacing = 0.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                            textAlign = TextAlign.Center,
+                            style = TextStyle(
+                                fontFamily = JameelNooriFontFamily,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 21.sp,
+                                lineHeight = 40.sp,
+                                letterSpacing = 0.sp,
+                                platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            ),
                             modifier = Modifier
                                 .padding(horizontal = 10.dp)
                                 .testTag("daily_ayah_heading")
@@ -600,12 +608,16 @@ private fun HomeTab(
 
                     Text(
                         text = todayAyah.urduTranslation,
-                        fontFamily = JameelNooriFontFamily,
-                        fontSize = 15.sp,
-                        lineHeight = 30.sp,
-                        letterSpacing = 0.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                        style = TextStyle(
+                            fontFamily = JameelNooriFontFamily,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 15.sp,
+                            lineHeight = 32.sp,
+                            letterSpacing = 0.sp,
+                            platformStyle = PlatformTextStyle(includeFontPadding = true),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("daily_ayah_translation")

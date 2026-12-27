@@ -99,7 +99,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.R
-import com.example.quranapp.ui.theme.AmiriArabicFontFamily
 import com.example.quranapp.ui.theme.GoldBright
 import com.example.quranapp.ui.theme.QuranMajeedTheme
 import kotlinx.coroutines.delay
@@ -535,8 +534,7 @@ private fun ReaderPagerContent(
                                     "پارہ ${QuranIndex.toUrduDigits(it.number)} — ${it.arabicName}"
                                 } ?: stringResource(R.string.app_name)
                             },
-                            fontFamily = if (activePara != null) AmiriArabicFontFamily else MaterialTheme.typography.titleMedium.fontFamily,
-                            fontSize = 18.sp,
+                            style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onSurface

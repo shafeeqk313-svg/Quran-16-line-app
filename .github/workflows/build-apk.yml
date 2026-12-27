@@ -30,26 +30,20 @@ jobs:
 
       - name: Restore debug keystore (consistent signature for in-place updates)
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
-            if ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
-              echo "::error::debug.keystore.base64 could not be decoded or verified. Refusing to generate a random key so existing installs can update cleanly."
-              exit 1
-            fi
-            echo "Restored persistent debug.keystore:"
-            keytool -list -keystore debug.keystore -storepass android | grep -E "Alias|SHA-?256|SHA-?1" || true
-          else
-            echo "::warning::debug.keystore.base64 not found; generating a temporary debug keystore."
-            keytool -genkeypair -noprompt \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          EXPECTED_SHA256="54:0B:4A:BD:7C:6A:53:7F:03:40:2E:51:75:AE:7A:ED:8A:AA:F3:5D:47:88:99:CB:CF:F1:FA:94:8D:2C:A9:AB"
+          if [ ! -f debug.keystore.base64 ]; then
+            echo "::error::debug.keystore.base64 is missing! Refusing to generate a random key so existing installs can always update without uninstalling."
+            exit 1
           fi
+          tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+          ACTUAL_SHA256=$(keytool -list -v -keystore debug.keystore -storepass android 2>/dev/null | awk '/SHA256:/ {print $2; exit}')
+          echo "Expected SHA-256: $EXPECTED_SHA256"
+          echo "Actual   SHA-256: $ACTUAL_SHA256"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::Restored debug.keystore fingerprint does not match the persistent app certificate!"
+            exit 1
+          fi
+          echo "Verified persistent debug.keystore matches expected certificate."
 
       - name: Make gradlew executable
         run: chmod +x gradlew
