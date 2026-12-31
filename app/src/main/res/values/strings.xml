@@ -9,7 +9,7 @@
     <string name="tab_settings">ترتیبات</string>
 
     <!-- Home & Resume -->
-    <string name="resume_reading">تلاوت جاری رکھیں</string>
+    <string name="resume_reading">پہلے والی تلاوت جاری رکھیں</string>
     <string name="last_read_title">آخری بار پڑھا گیا</string>
     <string name="offline_only_label">16 سطری آف لائن</string>
     <string name="monogram_content_desc">العصر تعلیمی مرکز مونوگرام</string>
@@ -19,6 +19,20 @@
     <string name="no_bookmarks_yet">ابھی کوئی نشانی محفوظ نہیں کی گئی</string>
     <string name="add_bookmark_hint">تلاوت کے دوران نشانی بٹن سے سبق، سبقی یا منزل محفوظ کریں</string>
     <string name="today_ayah_heading">آج کی آیت</string>
+    <string name="status_studio_title">آج کی آیت — اسٹیٹس کارڈ</string>
+    <string name="open_status_btn">اسٹیٹس / شیئر</string>
+    <string name="share_whatsapp_status">واٹس ایپ اسٹیٹس</string>
+    <string name="share_social_btn">سوشل میڈیا شیئر</string>
+    <string name="save_to_gallery_btn">گیلری میں محفوظ کریں</string>
+    <string name="copy_ayah_btn">کاپی</string>
+    <string name="choose_status_bg">بیک گراؤنڈ منتخب کریں (۳۰ ڈیزائن):</string>
+    <string name="share_status_title">اسٹیٹس تصویر شیئر کریں</string>
+    <string name="status_saved_toast">اسٹیٹس تصویر گیلری میں محفوظ ہو گئی</string>
+    <string name="status_error_toast">تصویر تیار کرنے میں مسئلہ پیش آیا، دوبارہ کوشش کریں</string>
+    <string name="ayah_copied_toast">آیت اور ترجمہ کاپی ہو گیا</string>
+    <string name="close_action">بند کریں</string>
+    <string name="prev_ayah_desc">پچھلی آیت</string>
+    <string name="next_ayah_desc">اگلی آیت</string>
 
     <!-- Para Index -->
     <string name="paras_header">تیس پاروں کی فہرست</string>

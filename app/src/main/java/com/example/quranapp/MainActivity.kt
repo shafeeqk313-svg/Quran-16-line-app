@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -113,6 +114,11 @@ data class MainUiState(
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = PrefsRepository(application)
+
+    init {
+        DailyAyahs.ensureLoaded(application)
+    }
+
     private val _uiState = MutableStateFlow(loadState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
@@ -398,9 +404,16 @@ private fun HomeTab(
 ) {
     val currentPara = QuranIndex.getParaForPage(state.lastReadPage)
     val ext = LocalQuranExtendedColors.current
-    val todayAyah = remember(state.currentEpochDay) {
-        DailyAyahs.getAyahForCalendar()
+    val context = LocalContext.current
+    val allAyahs = remember(context) { DailyAyahs.ensureLoaded(context) }
+    val todayIndex = remember(state.currentEpochDay, allAyahs) {
+        DailyAyahs.getIndexForCalendar(listSize = allAyahs.size)
     }
+    val todayAyah = remember(todayIndex, allAyahs) {
+        DailyAyahs.getAyahByIndex(todayIndex, allAyahs)
+    }
+    val todayStyle = remember(todayAyah) { StatusThemes.presetForAyah(todayAyah) }
+    var showStatusDialog by rememberSaveable { mutableStateOf(false) }
     val pageBadge = when (state.lastReadPage) {
         0 -> stringResource(R.string.title_page_label)
         1 -> stringResource(R.string.index_page_label)
@@ -530,111 +543,192 @@ private fun HomeTab(
                     .testTag("home_offline_label")
             )
 
-            // Compact Daily Rotating Reformative Verse Card ("آج کی آیت")
+            // Compact Themed Daily Rotating Verse Card ("آج کی آیت" — 365 days + Status Preview/Share)
             Card(
+                onClick = { showStatusDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("daily_ayah_card"),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = Color(0xFF0D1B2A)
                 ),
-                border = BorderStroke(1.dp, ext.resumeCardBorder.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.2.dp, todayStyle.accentColor.copy(alpha = 0.85f)),
+                shape = RoundedCornerShape(18.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Image(
+                        painter = painterResource(id = todayStyle.drawableRes),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        todayStyle.topOverlayColor.copy(alpha = 0.78f),
+                                        todayStyle.centerOverlayColor.copy(alpha = 0.86f),
+                                        todayStyle.bottomOverlayColor.copy(alpha = 0.90f)
+                                    )
+                                )
+                            )
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        HorizontalDivider(
-                            modifier = Modifier.weight(1f),
-                            thickness = 1.dp,
-                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.today_ayah_heading),
+                                style = TextStyle(
+                                    fontFamily = JameelNooriFontFamily,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 12.sp,
+                                    lineHeight = 20.sp,
+                                    letterSpacing = 0.sp,
+                                    platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    textAlign = TextAlign.Right
+                                ),
+                                modifier = Modifier
+                                    .align(AbsoluteAlignment.TopRight)
+                                    .padding(top = 1.dp, start = 2.dp)
+                                    .testTag("daily_ayah_heading")
+                            )
+
+                            Surface(
+                                onClick = { showStatusDialog = true },
+                                color = todayStyle.accentColor.copy(alpha = 0.24f),
+                                shape = RoundedCornerShape(50),
+                                border = BorderStroke(0.8.dp, todayStyle.accentColor.copy(alpha = 0.85f)),
+                                modifier = Modifier
+                                    .align(AbsoluteAlignment.TopLeft)
+                                    .testTag("open_status_share_btn")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Share,
+                                        contentDescription = stringResource(R.string.open_status_btn),
+                                        tint = Color.White,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.open_status_btn),
+                                        style = TextStyle(
+                                            fontFamily = JameelNooriFontFamily,
+                                            fontSize = 11.sp,
+                                            lineHeight = 20.sp,
+                                            platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                            color = Color.White
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
                         Text(
-                            text = stringResource(R.string.today_ayah_heading),
+                            text = todayAyah.topic,
+                            style = TextStyle(
+                                fontFamily = JameelNooriFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = if (todayAyah.topic.length <= 18) 22.sp else 19.sp,
+                                lineHeight = if (todayAyah.topic.length <= 18) 40.sp else 35.sp,
+                                letterSpacing = 0.sp,
+                                platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                color = todayStyle.accentColor,
+                                textAlign = TextAlign.Center,
+                                shadow = Shadow(
+                                    color = Color.Black.copy(alpha = 0.65f),
+                                    offset = Offset(0f, 2f),
+                                    blurRadius = 8f
+                                )
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("daily_ayah_topic")
+                        )
+
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = todayAyah.arabicText,
+                            style = TextStyle(
+                                fontFamily = AmiriQuranFontFamily,
+                                fontSize = if (todayAyah.arabicText.length <= 75) 21.sp else 18.sp,
+                                lineHeight = if (todayAyah.arabicText.length <= 75) 38.sp else 33.sp,
+                                color = todayStyle.arabicTextColor,
+                                textAlign = TextAlign.Center,
+                                textDirection = TextDirection.Rtl
+                            ),
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("daily_ayah_arabic")
+                        )
+
+                        Spacer(modifier = Modifier.height(3.dp))
+                        HorizontalDivider(
+                            modifier = Modifier.fillMaxWidth(0.45f),
+                            thickness = 1.dp,
+                            color = todayStyle.accentColor.copy(alpha = 0.55f)
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+
+                        Text(
+                            text = todayAyah.urduTranslation,
                             style = TextStyle(
                                 fontFamily = JameelNooriFontFamily,
                                 fontWeight = FontWeight.Normal,
-                                fontSize = 21.sp,
-                                lineHeight = 40.sp,
+                                fontSize = 14.sp,
+                                lineHeight = 28.sp,
                                 letterSpacing = 0.sp,
                                 platformStyle = PlatformTextStyle(includeFontPadding = true),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = todayStyle.urduTextColor,
                                 textAlign = TextAlign.Center
                             ),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                                .padding(horizontal = 10.dp)
-                                .testTag("daily_ayah_heading")
+                                .fillMaxWidth()
+                                .testTag("daily_ayah_translation")
                         )
-                        HorizontalDivider(
-                            modifier = Modifier.weight(1f),
-                            thickness = 1.dp,
-                            color = ext.resumeCardBorder.copy(alpha = 0.7f)
-                        )
-                    }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(5.dp))
 
-                    Text(
-                        text = todayAyah.arabicText,
-                        style = TextStyle(
-                            fontFamily = AmiriQuranFontFamily,
-                            fontSize = 21.sp,
-                            lineHeight = 38.sp,
-                            color = ext.dailyAyahArabicColor,
-                            textAlign = TextAlign.Center,
-                            textDirection = TextDirection.Rtl
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("daily_ayah_arabic")
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-                    HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(0.5f),
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = todayAyah.urduTranslation,
-                        style = TextStyle(
-                            fontFamily = JameelNooriFontFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 15.sp,
-                            lineHeight = 32.sp,
-                            letterSpacing = 0.sp,
-                            platformStyle = PlatformTextStyle(includeFontPadding = true),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("daily_ayah_translation")
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)} • ${todayAyah.topic}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
-                        )
+                        Surface(
+                            color = Color.Black.copy(alpha = 0.42f),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(0.6.dp, todayStyle.accentColor.copy(alpha = 0.55f))
+                        ) {
+                            Text(
+                                text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)}",
+                                style = TextStyle(
+                                    fontFamily = JameelNooriFontFamily,
+                                    fontSize = 11.sp,
+                                    lineHeight = 20.sp,
+                                    platformStyle = PlatformTextStyle(includeFontPadding = true),
+                                    color = todayStyle.accentColor
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -655,26 +749,34 @@ private fun HomeTab(
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
                             tint = ext.resumeCardInk,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.resume_reading),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 16.sp,
+                                lineHeight = 32.sp
+                            ),
                             color = ext.resumeCardInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
+
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     Surface(
                         color = ext.resumeBadgeBg,
@@ -682,15 +784,27 @@ private fun HomeTab(
                     ) {
                         Text(
                             text = metaText,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontSize = 12.sp,
+                                lineHeight = 24.sp
+                            ),
                             color = ext.resumeCardInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showStatusDialog) {
+        StatusShareDialog(
+            initialAyahIndex = todayIndex,
+            todayAyahIndex = todayIndex,
+            allAyahs = allAyahs,
+            onDismiss = { showStatusDialog = false }
+        )
     }
 }
