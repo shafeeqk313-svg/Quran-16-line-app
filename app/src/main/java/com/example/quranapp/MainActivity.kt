@@ -425,12 +425,16 @@ private fun HomeTab(
         pageBadge
     }
 
+    val currentFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val cappedScale = currentFontScale.coerceAtMost(1.06f)
+    fun homeSp(dpTarget: Float) = (dpTarget * (cappedScale / currentFontScale)).sp
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        val useFlexibleBanner = maxHeight >= 520.dp
+        val useFlexibleBanner = maxHeight >= 560.dp
         val scrollModifier = if (useFlexibleBanner) {
             Modifier.fillMaxSize()
         } else {
@@ -441,7 +445,7 @@ private fun HomeTab(
 
         Column(
             modifier = scrollModifier,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // Large HD Building Banner extending generously down the screen
             val bannerModifier = if (useFlexibleBanner) {
@@ -451,7 +455,7 @@ private fun HomeTab(
             } else {
                 Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
+                    .height(340.dp)
             }
 
             BoxWithConstraints(
@@ -460,10 +464,9 @@ private fun HomeTab(
                     .background(ext.heroScrimBase),
                 contentAlignment = Alignment.Center
             ) {
-                val safeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
-                val targetTitleDp = (minOf(maxWidth.value * 0.145f, maxHeight.value * 0.19f)).coerceIn(36f, 52f)
-                val heroTitleSize = (targetTitleDp * (safeFontScale.coerceAtMost(1.12f) / safeFontScale)).sp
-                val heroLineHeight = heroTitleSize * 1.85f
+                val targetTitleDp = (minOf(maxWidth.value * 0.165f, maxHeight.value * 0.21f)).coerceIn(42f, 62f)
+                val heroTitleSize = (targetTitleDp * (currentFontScale.coerceAtMost(1.08f) / currentFontScale)).sp
+                val heroLineHeight = heroTitleSize * 1.65f
 
                 Image(
                     painter = painterResource(id = R.drawable.bg_darul_quran_building),
@@ -480,16 +483,16 @@ private fun HomeTab(
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.00f to ext.heroScrimBase.copy(alpha = 0.10f),
-                                    0.42f to ext.heroScrimBase.copy(alpha = 0.16f),
-                                    0.76f to ext.heroScrimBase.copy(alpha = 0.52f),
+                                    0.00f to ext.heroScrimBase.copy(alpha = 0.08f),
+                                    0.44f to ext.heroScrimBase.copy(alpha = 0.14f),
+                                    0.76f to ext.heroScrimBase.copy(alpha = 0.48f),
                                     1.00f to ext.heroScrimBase.copy(alpha = 0.56f)
                                 )
                             )
                         )
                 )
 
-                // Compact Al-Asr Taleemi Markaz monogram in the visual top-left corner
+                // Al-Asr Taleemi Markaz monogram in the visual top-left corner
                 Surface(
                     color = ext.monogramBg,
                     shape = RoundedCornerShape(12.dp),
@@ -498,7 +501,7 @@ private fun HomeTab(
                     modifier = Modifier
                         .align(AbsoluteAlignment.TopLeft)
                         .padding(12.dp)
-                        .size(54.dp)
+                        .size(58.dp)
                         .testTag("hero_monogram_badge")
                 ) {
                     Image(
@@ -509,8 +512,8 @@ private fun HomeTab(
                     )
                 }
 
-                // Responsive single-line title framed across the lower-center veranda arches
-                // so the building's own upper "دار القرآن الكريم" inscription remains unobstructed
+                // Prominent single-line title framed across the lower-center arches/lawn
+                // so the building's upper "دار القرآن الكريم" inscription remains unobstructed
                 Text(
                     text = stringResource(R.string.app_name),
                     style = TextStyle(
@@ -523,9 +526,9 @@ private fun HomeTab(
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
-                            color = Color.Black.copy(alpha = 0.85f),
+                            color = Color.Black.copy(alpha = 0.88f),
                             offset = Offset(0f, 4f),
-                            blurRadius = 18f
+                            blurRadius = 20f
                         )
                     ),
                     maxLines = 1,
@@ -533,7 +536,7 @@ private fun HomeTab(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
                         .testTag("hero_quran_title")
                 )
             }
@@ -544,8 +547,8 @@ private fun HomeTab(
                 style = TextStyle(
                     fontFamily = JameelNooriFontFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 19.sp,
-                    lineHeight = 36.sp,
+                    fontSize = homeSp(16f),
+                    lineHeight = homeSp(26f),
                     letterSpacing = 0.sp,
                     platformStyle = PlatformTextStyle(includeFontPadding = true),
                     color = MaterialTheme.colorScheme.primary,
@@ -566,7 +569,7 @@ private fun HomeTab(
                     containerColor = Color(0xFF0D1B2A)
                 ),
                 border = BorderStroke(1.2.dp, todayStyle.accentColor.copy(alpha = 0.85f)),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -593,7 +596,7 @@ private fun HomeTab(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+                            .padding(start = 12.dp, end = 12.dp, top = 5.dp, bottom = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
@@ -604,11 +607,11 @@ private fun HomeTab(
                                 style = TextStyle(
                                     fontFamily = JameelNooriFontFamily,
                                     fontWeight = FontWeight.Normal,
-                                    fontSize = 12.sp,
-                                    lineHeight = 20.sp,
+                                    fontSize = homeSp(11f),
+                                    lineHeight = homeSp(18f),
                                     letterSpacing = 0.sp,
                                     platformStyle = PlatformTextStyle(includeFontPadding = true),
-                                    color = Color.White.copy(alpha = 0.85f),
+                                    color = Color.White.copy(alpha = 0.88f),
                                     textAlign = TextAlign.Right
                                 ),
                                 modifier = Modifier
@@ -628,21 +631,21 @@ private fun HomeTab(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
                                         contentDescription = stringResource(R.string.open_status_btn),
                                         tint = Color.White,
-                                        modifier = Modifier.size(13.dp)
+                                        modifier = Modifier.size(12.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Spacer(modifier = Modifier.width(3.dp))
                                     Text(
                                         text = stringResource(R.string.open_status_btn),
                                         style = TextStyle(
                                             fontFamily = JameelNooriFontFamily,
-                                            fontSize = 11.sp,
-                                            lineHeight = 20.sp,
+                                            fontSize = homeSp(10.5f),
+                                            lineHeight = homeSp(17f),
                                             platformStyle = PlatformTextStyle(includeFontPadding = true),
                                             color = Color.White
                                         )
@@ -656,8 +659,8 @@ private fun HomeTab(
                             style = TextStyle(
                                 fontFamily = JameelNooriFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = if (todayAyah.topic.length <= 18) 22.sp else 19.sp,
-                                lineHeight = if (todayAyah.topic.length <= 18) 40.sp else 35.sp,
+                                fontSize = homeSp(if (todayAyah.topic.length <= 18) 18f else 15.5f),
+                                lineHeight = homeSp(if (todayAyah.topic.length <= 18) 29f else 25f),
                                 letterSpacing = 0.sp,
                                 platformStyle = PlatformTextStyle(includeFontPadding = true),
                                 color = todayStyle.accentColor,
@@ -675,40 +678,40 @@ private fun HomeTab(
                                 .testTag("daily_ayah_topic")
                         )
 
-                        Spacer(modifier = Modifier.height(2.dp))
+                        Spacer(modifier = Modifier.height(1.dp))
 
                         Text(
                             text = todayAyah.arabicText,
                             style = TextStyle(
                                 fontFamily = AmiriQuranFontFamily,
-                                fontSize = if (todayAyah.arabicText.length <= 75) 21.sp else 18.sp,
-                                lineHeight = if (todayAyah.arabicText.length <= 75) 38.sp else 33.sp,
+                                fontSize = homeSp(if (todayAyah.arabicText.length <= 75) 18f else 15.5f),
+                                lineHeight = homeSp(if (todayAyah.arabicText.length <= 75) 31f else 27f),
                                 color = todayStyle.arabicTextColor,
                                 textAlign = TextAlign.Center,
                                 textDirection = TextDirection.Rtl
                             ),
-                            maxLines = 3,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("daily_ayah_arabic")
                         )
 
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(0.45f),
-                            thickness = 1.dp,
+                            modifier = Modifier.fillMaxWidth(0.42f),
+                            thickness = 0.8.dp,
                             color = todayStyle.accentColor.copy(alpha = 0.55f)
                         )
-                        Spacer(modifier = Modifier.height(3.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
 
                         Text(
                             text = todayAyah.urduTranslation,
                             style = TextStyle(
                                 fontFamily = JameelNooriFontFamily,
                                 fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
-                                lineHeight = 28.sp,
+                                fontSize = homeSp(12.5f),
+                                lineHeight = homeSp(22f),
                                 letterSpacing = 0.sp,
                                 platformStyle = PlatformTextStyle(includeFontPadding = true),
                                 color = todayStyle.urduTextColor,
@@ -721,7 +724,7 @@ private fun HomeTab(
                                 .testTag("daily_ayah_translation")
                         )
 
-                        Spacer(modifier = Modifier.height(5.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
 
                         Surface(
                             color = Color.Black.copy(alpha = 0.42f),
@@ -732,14 +735,14 @@ private fun HomeTab(
                                 text = "${todayAyah.surahName} • آیت ${QuranIndex.toUrduDigits(todayAyah.ayahNumber)}",
                                 style = TextStyle(
                                     fontFamily = JameelNooriFontFamily,
-                                    fontSize = 11.sp,
-                                    lineHeight = 20.sp,
+                                    fontSize = homeSp(10.5f),
+                                    lineHeight = homeSp(18f),
                                     platformStyle = PlatformTextStyle(includeFontPadding = true),
                                     color = todayStyle.accentColor
                                 ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 1.dp)
                             )
                         }
                     }
@@ -756,7 +759,7 @@ private fun HomeTab(
                 shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(48.dp)
                     .testTag("resume_reading_button")
             ) {
                 Row(
@@ -774,14 +777,14 @@ private fun HomeTab(
                             imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
                             tint = ext.resumeCardInk,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(21.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.resume_reading),
                             style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 16.sp,
-                                lineHeight = 32.sp
+                                fontSize = homeSp(15f),
+                                lineHeight = homeSp(26f)
                             ),
                             color = ext.resumeCardInk,
                             maxLines = 1,
@@ -798,13 +801,13 @@ private fun HomeTab(
                         Text(
                             text = metaText,
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontSize = 12.sp,
-                                lineHeight = 24.sp
+                                fontSize = homeSp(11.5f),
+                                lineHeight = homeSp(20f)
                             ),
                             color = ext.resumeCardInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
