@@ -454,29 +454,36 @@ private fun HomeTab(
                     .height(320.dp)
             }
 
-            Box(
+            BoxWithConstraints(
                 modifier = bannerModifier
                     .clip(RoundedCornerShape(22.dp))
                     .background(ext.heroScrimBase),
                 contentAlignment = Alignment.Center
             ) {
+                val safeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val targetTitleDp = (minOf(maxWidth.value * 0.145f, maxHeight.value * 0.19f)).coerceIn(36f, 52f)
+                val heroTitleSize = (targetTitleDp * (safeFontScale.coerceAtMost(1.12f) / safeFontScale)).sp
+                val heroLineHeight = heroTitleSize * 1.85f
+
                 Image(
                     painter = painterResource(id = R.drawable.bg_darul_quran_building),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    alignment = Alignment.Center,
                     modifier = Modifier.matchParentSize()
                 )
 
-                // Lighter crystal-clear scrim so the HD building stays vivid and title pops
+                // Balanced scrim keeps the HD building sharp and sky vivid while giving white title strong contrast
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(
-                                    ext.heroScrimBase.copy(alpha = 0.16f),
-                                    ext.heroScrimBase.copy(alpha = 0.28f),
-                                    ext.heroScrimBase.copy(alpha = 0.20f)
+                                colorStops = arrayOf(
+                                    0.00f to ext.heroScrimBase.copy(alpha = 0.10f),
+                                    0.42f to ext.heroScrimBase.copy(alpha = 0.16f),
+                                    0.76f to ext.heroScrimBase.copy(alpha = 0.52f),
+                                    1.00f to ext.heroScrimBase.copy(alpha = 0.56f)
                                 )
                             )
                         )
@@ -502,25 +509,31 @@ private fun HomeTab(
                     )
                 }
 
+                // Responsive single-line title framed across the lower-center veranda arches
+                // so the building's own upper "دار القرآن الكريم" inscription remains unobstructed
                 Text(
                     text = stringResource(R.string.app_name),
                     style = TextStyle(
                         fontFamily = JameelNooriFontFamily,
                         fontWeight = FontWeight.Normal,
-                        fontSize = 54.sp,
-                        lineHeight = 104.sp,
+                        fontSize = heroTitleSize,
+                        lineHeight = heroLineHeight,
                         letterSpacing = 0.sp,
                         platformStyle = PlatformTextStyle(includeFontPadding = true),
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         shadow = Shadow(
-                            color = Color.Black.copy(alpha = 0.80f),
+                            color = Color.Black.copy(alpha = 0.85f),
                             offset = Offset(0f, 4f),
-                            blurRadius = 16f
+                            blurRadius = 18f
                         )
                     ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
-                        .padding(horizontal = 16.dp)
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
                         .testTag("hero_quran_title")
                 )
             }

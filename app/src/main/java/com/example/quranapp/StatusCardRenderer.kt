@@ -52,9 +52,10 @@ object StatusCardRenderer {
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
-        // 1. Draw HD themed background with center-crop scaling
+        // 1. Draw HD themed background with center-crop scaling (inScaled = false keeps native HD pixels)
         val bgOpts = BitmapFactory.Options().apply {
             inPreferredConfig = Bitmap.Config.ARGB_8888
+            inScaled = false
         }
         val bg = BitmapFactory.decodeResource(context.resources, style.drawableRes, bgOpts)
         if (bg != null) {
@@ -106,7 +107,7 @@ object StatusCardRenderer {
             ?: nastaliqUrdu
 
         // 4. Enlarged monogram badge neatly inset inside the ornamental frame borders
-        val monogram = BitmapFactory.decodeResource(context.resources, R.drawable.ic_al_asr_monogram)
+        val monogram = BitmapFactory.decodeResource(context.resources, R.drawable.ic_al_asr_monogram, bgOpts)
         if (monogram != null) {
             val badgeSize = 148f
             val badgeLeft = 122f

@@ -33,31 +33,41 @@ jobs:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           EXPECTED_SHA256="54:0B:4A:BD:7C:6A:53:7F:03:40:2E:51:75:AE:7A:ED:8A:AA:F3:5D:47:88:99:CB:CF:F1:FA:94:8D:2C:A9:AB"
-          RESTORED=false
+          rm -f debug.keystore /tmp/secret.ks /tmp/repo.ks
 
+          SECRET_OK=false
+          SECRET_SHA=""
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > debug.keystore || true
-            if keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
-              echo "Restored debug.keystore from DEBUG_KEYSTORE_BASE64 GitHub Secret."
-              RESTORED=true
-            else
-              echo "::warning::DEBUG_KEYSTORE_BASE64 secret could not be decoded; checking repo debug.keystore.base64."
-              rm -f debug.keystore
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > /tmp/secret.ks || true
+            if keytool -list -keystore /tmp/secret.ks -storepass android >/dev/null 2>&1; then
+              SECRET_OK=true
+              SECRET_SHA=$(keytool -list -v -keystore /tmp/secret.ks -storepass android 2>/dev/null | awk '/SHA-?256:/ {print $2; exit}')
             fi
           fi
 
-          if [ "$RESTORED" = "false" ] && [ -f debug.keystore.base64 ]; then
-            tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore || true
-            if keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
-              echo "Restored debug.keystore from repo debug.keystore.base64."
-              RESTORED=true
-            else
-              echo "::warning::debug.keystore.base64 could not be decoded."
-              rm -f debug.keystore
+          REPO_OK=false
+          REPO_SHA=""
+          if [ -f debug.keystore.base64 ]; then
+            tr -d '\r\n ' < debug.keystore.base64 | base64 -d > /tmp/repo.ks || true
+            if keytool -list -keystore /tmp/repo.ks -storepass android >/dev/null 2>&1; then
+              REPO_OK=true
+              REPO_SHA=$(keytool -list -v -keystore /tmp/repo.ks -storepass android 2>/dev/null | awk '/SHA-?256:/ {print $2; exit}')
             fi
           fi
 
-          if [ "$RESTORED" = "false" ]; then
+          if [ "$SECRET_OK" = "true" ] && [ "$SECRET_SHA" = "$EXPECTED_SHA256" ]; then
+            cp /tmp/secret.ks debug.keystore
+            echo "Restored persistent debug.keystore from DEBUG_KEYSTORE_BASE64 GitHub Secret."
+          elif [ "$REPO_OK" = "true" ] && [ "$REPO_SHA" = "$EXPECTED_SHA256" ]; then
+            cp /tmp/repo.ks debug.keystore
+            echo "Restored persistent debug.keystore from repo debug.keystore.base64."
+          elif [ "$SECRET_OK" = "true" ]; then
+            cp /tmp/secret.ks debug.keystore
+            echo "::warning::Using DEBUG_KEYSTORE_BASE64 secret, but SHA-256 differs from expected persistent certificate."
+          elif [ "$REPO_OK" = "true" ]; then
+            cp /tmp/repo.ks debug.keystore
+            echo "::warning::Using repo debug.keystore.base64, but SHA-256 differs from expected persistent certificate."
+          else
             echo "::warning::Persistent debug keystore not found; generating a temporary debug.keystore so the release can still build."
             keytool -genkeypair -noprompt \
               -keystore debug.keystore \
@@ -70,11 +80,12 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+          rm -f /tmp/secret.ks /tmp/repo.ks
           ACTUAL_SHA256=$(keytool -list -v -keystore debug.keystore -storepass android 2>/dev/null | awk '/SHA-?256:/ {print $2; exit}')
           echo "Expected SHA-256: $EXPECTED_SHA256"
           echo "Actual   SHA-256: $ACTUAL_SHA256"
           if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
-            echo "::warning::Active debug.keystore fingerprint differs from the previous persistent certificate. If an older app fails to update in place, uninstall it once and install this APK."
+            echo "::warning::Active debug.keystore fingerprint differs from the expected persistent certificate. If an older app fails to update in place, uninstall it once and install this APK."
           else
             echo "Verified persistent debug.keystore matches expected certificate."
           fi
